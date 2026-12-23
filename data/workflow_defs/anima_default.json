@@ -1,0 +1,100 @@
+{
+  "schema": "animlite.workflow.v1",
+  "id": "anima_default",
+  "name": "Anima 默认文生图",
+  "nodes": [
+    {
+      "id": "pos",
+      "type": "prompt_positive",
+      "enabled": true,
+      "params": {
+        "text": "1girl, solo",
+        "useRefcard": true
+      }
+    },
+    {
+      "id": "neg",
+      "type": "prompt_negative",
+      "enabled": true,
+      "params": {
+        "text": "lowres, worst quality, low quality, bad anatomy, blurry"
+      }
+    },
+    {
+      "id": "lora",
+      "type": "lora_loader",
+      "enabled": false,
+      "params": {
+        "loras": []
+      }
+    },
+    {
+      "id": "gen",
+      "type": "txt2img",
+      "enabled": true,
+      "params": {
+        "width": 832,
+        "height": 1216,
+        "steps": 20,
+        "cfg": 5.0,
+        "seed": -1,
+        "sampler": "er_sde",
+        "scheduler": "simple",
+        "batchSize": 1
+      }
+    },
+    {
+      "id": "img2img",
+      "type": "img2img",
+      "enabled": false,
+      "params": {
+        "image": "",
+        "denoise": 0.55
+      }
+    },
+    {
+      "id": "detail",
+      "type": "adetailer",
+      "enabled": false,
+      "params": {
+        "detector": "",
+        "denoise": 0.5,
+        "guideSize": 512,
+        "maxSize": 1024,
+        "bboxThreshold": 0.5,
+        "feather": 5
+      }
+    },
+    {
+      "id": "upscale",
+      "type": "upscale_model",
+      "enabled": false,
+      "params": {
+        "model": ""
+      }
+    },
+    {
+      "id": "preview",
+      "type": "preview_image",
+      "enabled": true,
+      "params": {}
+    },
+    {
+      "id": "save",
+      "type": "save_image",
+      "enabled": true,
+      "params": {
+        "filenamePrefix": "AnimaLite"
+      }
+    },
+    {
+      "id": "compare",
+      "type": "compare_image",
+      "enabled": false,
+      "params": {
+        "mode": "source_vs_result"
+      }
+    }
+  ],
+  "edges": []
+}

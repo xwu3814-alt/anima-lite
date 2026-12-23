@@ -1,0 +1,10 @@
+{
+  "id": "oc/knight_girl",
+  "name": "骑士少女",
+  "series": "oc",
+  "character": "knight girl",
+  "morph": "default",
+  "tags": ["silver hair", "long hair", "blue eyes", "plate armor", "red cape"],
+  "negative": ["lowres", "bad hands", "extra fingers"],
+  "params": { "width": 832, "height": 1216, "steps": 20, "cfg": 5.0, "seed": -1 }
+}

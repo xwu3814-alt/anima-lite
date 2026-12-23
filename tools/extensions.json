@@ -1,0 +1,73 @@
+{
+  "schema": "animlite.extensions.v1",
+  "updatedAt": "2026-12-24",
+  "description": "AnimaLite 依赖的 ComfyUI 自定义节点（官方来源）。脚本只读 custom_nodes / 在 --apply 时 git clone，不写凭据。",
+  "extensions": [
+    {
+      "id": "kjnodes",
+      "name": "ComfyUI-KJNodes",
+      "required": true,
+      "purpose": "CFGZeroStar（Anima 基础工作流），Anima 模板必需",
+      "repo": "https://github.com/kijai/ComfyUI-KJNodes",
+      "target": "custom_nodes/ComfyUI-KJNodes",
+      "testNode": "CFGZeroStar",
+      "testedCommit": "068d4fee62d379723dd96dd3e768ed807f7d7135"
+    },
+    {
+      "id": "impact_pack",
+      "name": "ComfyUI-Impact-Pack",
+      "required": false,
+      "purpose": "FaceDetailer（ADetailer / 细节修复节点）",
+      "repo": "https://github.com/ltdrdata/ComfyUI-Impact-Pack",
+      "target": "custom_nodes/ComfyUI-Impact-Pack",
+      "testNode": "FaceDetailer",
+      "testedCommit": "429d0159ad429e64d2b3916e6e7be9c22d025c3c"
+    },
+    {
+      "id": "impact_subpack",
+      "name": "ComfyUI-Impact-Subpack",
+      "required": false,
+      "purpose": "Impact Pack 的检测子包（部分 FaceDetailer 检测器需要）",
+      "repo": "https://github.com/ltdrdata/ComfyUI-Impact-Subpack",
+      "target": "custom_nodes/ComfyUI-Impact-Subpack",
+      "testNode": ""
+    },
+    {
+      "id": "comfyroll",
+      "name": "ComfyUI_Comfyroll_CustomNodes",
+      "required": false,
+      "purpose": "CR Simple Image Compare（对比合成：把前后两张图并排拼成一张可保存的 IMAGE）。注意 ComfyUI 核心的 ImageCompare 只是前端滑杆，不产出可保存合成图。",
+      "repo": "https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes",
+      "target": "custom_nodes/ComfyUI_Comfyroll_CustomNodes",
+      "testNode": "CR Simple Image Compare",
+      "testedCommit": "d78b780ae43fcf8c6b7c6505e6ffb4584281ceca"
+    },
+    {
+      "id": "comfyui_manager",
+      "name": "ComfyUI-Manager",
+      "required": false,
+      "purpose": "图形化安装 / 更新 / 启用扩展（推荐但非必需）",
+      "repo": "https://github.com/Comfy-Org/ComfyUI-Manager",
+      "target": "custom_nodes/ComfyUI-Manager",
+      "testNode": "",
+      "testedCommit": "aa75e89e878bf3252560c15ed0e47709eaef1f29"
+    }
+  ],
+  "modelSources": [
+    {
+      "name": "Anima 官方模型（Hugging Face）",
+      "url": "https://huggingface.co/circlestone-labs/Anima",
+      "note": "UNET / 文本编码器 qwen_3_06b_base / VAE qwen_image_vae 等；以 README 的 split_files 说明为准"
+    },
+    {
+      "name": "ComfyUI（官方）",
+      "url": "https://github.com/comfyanonymous/ComfyUI",
+      "note": "本项目的出图后端"
+    },
+    {
+      "name": "OpenModelDB（放大模型目录，可选）",
+      "url": "https://openmodeldb.info/",
+      "note": "upscale_models 的可选来源；本地已有模型时无需下载"
+    }
+  ]
+}

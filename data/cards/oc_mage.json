@@ -1,0 +1,11 @@
+{
+  "id": "oc/forest_mage",
+  "name": "森林法师",
+  "series": "oc",
+  "character": "forest mage",
+  "morph": "default",
+  "tags": ["green cloak", "hood", "braided hair", "holding staff", "freckles"],
+  "negative": ["lowres", "text", "watermark"],
+  "loras": [{ "name": "Anima\\工具\\细节\\AddMicroDetails_Anima_v1.safetensors", "strength": 0.8 }],
+  "params": { "width": 832, "height": 1216, "steps": 20, "cfg": 5.0, "seed": 4231 }
+}

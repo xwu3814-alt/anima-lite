@@ -1,0 +1,13 @@
+build/
+out/
+*.class
+.idea/
+.vscode/
+data/history.jsonl
+data/settings.json
+data/wiki_cache/
+# 提示词库运行时文件（library.json / seed.json 是提交的初始数据）
+data/prompt_library/library.json.bak
+data/prompt_library/*.tmp
+data/prompt_library/export/
+data/prompt_library/import/
