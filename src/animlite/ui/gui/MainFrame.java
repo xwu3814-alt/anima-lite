@@ -23,6 +23,7 @@ import animlite.workflow.WorkflowNode;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -31,6 +32,7 @@ import java.awt.Image;
 import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -117,6 +119,8 @@ public class MainFrame extends JFrame {
     private final JComboBox<String> workflowBox = new JComboBox<>();
     private final JComboBox<String> modelBox = new JComboBox<>();
     private boolean populatingOptions;
+    /** 当前后端是否处于离线占位（工作流 / 底模列表为空）；状态栏据此常驻提示。 */
+    private boolean offlineMode;
     private final JSpinner widthSpinner = intSpinner(832, 64, 2048, 8);
     private final JSpinner heightSpinner = intSpinner(1216, 64, 2048, 8);
     private final JSpinner stepsSpinner = intSpinner(20, 1, 100, 1);
@@ -213,7 +217,26 @@ public class MainFrame extends JFrame {
         });
         this.modelRefresh.start();
         this.taskModel = new TaskTableModel(queue);
-        this.taskTable = new JTable(taskModel);
+        this.taskTable = new JTable(taskModel) {
+            private static final long serialVersionUID = 1L;
+
+            /**
+             * 产物列（第 6 列）存的是绝对路径，列宽不够时表格会截断显示；
+             * 悬停时按列宽折行给出全文，其它列仍用「双击预览」的通用提示。
+             */
+            @Override
+            public String getToolTipText(MouseEvent event) {
+                int row = rowAtPoint(event.getPoint());
+                int col = columnAtPoint(event.getPoint());
+                if (row >= 0 && col == 6) {
+                    Object value = getValueAt(row, col);
+                    if (value != null && !value.toString().isBlank()) {
+                        return "<html><p width='460'>" + escapeHtml(value.toString()) + "</p></html>";
+                    }
+                }
+                return "双击一行：预览该任务在 out/ 下的产物图片";
+            }
+        };
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setJMenuBar(buildMenu());
@@ -505,17 +528,20 @@ public class MainFrame extends JFrame {
         submitButton.addActionListener(e -> submitTask());
         JButton collectButton = new JButton("采集新角色…");
         collectButton.addActionListener(e -> openCollectDialog());
+        JButton openOutButton = new JButton("打开输出目录");
+        openOutButton.setToolTipText("在系统文件管理器里打开本项目的 out/ 目录");
+        openOutButton.addActionListener(e -> openOutputDir());
         JPanel buttons = new JPanel();
         buttons.add(previewButton);
         buttons.add(submitButton);
         buttons.add(collectButton);
+        buttons.add(openOutButton);
         panel.add(buttons, c);
 
         c.gridy++;
         c.weighty = 0.25;
         c.fill = GridBagConstraints.BOTH;
         taskTable.setRowHeight(22);
-        taskTable.setToolTipText("双击一行：预览该任务在 out/ 下的产物图片");
         taskTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -609,6 +635,11 @@ public class MainFrame extends JFrame {
         boolean usable = workflowBox.getItemCount() > 0;
         workflowBox.setEnabled(usable);
         modelBox.setEnabled(usable);
+        this.offlineMode = !usable;
+        String offlineHint = usable ? null
+            : "离线模式：工作流 / 底模列表为空——启动时没连上 ComfyUI 会自动回退离线，加 --online 可强制联网";
+        workflowBox.setToolTipText(offlineHint);
+        modelBox.setToolTipText(offlineHint);
     }
 
     private void refreshCards() {
@@ -638,6 +669,28 @@ public class MainFrame extends JFrame {
         CollectDialog dialog = new CollectDialog(this, cards, root, animaRoot, animaUrl,
             this::reloadLibraryAfterCollect);
         dialog.setVisible(true);
+    }
+
+    /**
+     * 「打开输出目录」：用系统文件管理器打开 root/out。
+     * 目录不在时先建（Desktop.open 对不存在的路径会抛 IllegalArgumentException），
+     * 平台不支持或打开失败都用 JOptionPane 告诉用户，不让异常冒到 EDT。
+     */
+    private void openOutputDir() {
+        Path outDir = root.resolve("out");
+        try {
+            Files.createDirectories(outDir);
+            if (!Desktop.isDesktopSupported()
+                || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                throw new IOException("当前桌面环境不支持打开文件夹");
+            }
+            Desktop.getDesktop().open(outDir.toFile());
+            showMessage("已打开输出目录：" + outDir.toAbsolutePath());
+        } catch (IOException | IllegalArgumentException | UnsupportedOperationException e) {
+            JOptionPane.showMessageDialog(this,
+                "无法打开输出目录：\n" + outDir.toAbsolutePath() + "\n\n" + e.getMessage(),
+                "操作失败", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     /**
@@ -1171,10 +1224,16 @@ public class MainFrame extends JFrame {
                 statusLabel.setText("后端 " + backend.name()
                     + " ｜ 进行中 " + queue.runningCount() + " 个 ｜ 已提交 " + snap.size()
                     + " 个 ｜ 本地模型 " + modelCatalog.count()
-                    + " 个（" + (modelCatalog.isAvailable() ? "目录可用" : shorten(modelCatalog.getStatus())) + "）");
+                    + " 个（" + (modelCatalog.isAvailable() ? "目录可用" : shorten(modelCatalog.getStatus())) + "）"
+                    + (offlineMode ? " ｜ 离线模式：工作流 / 底模不可用" : ""));
             }
         });
         timer.start();
+    }
+
+    /** 路径里可能有 & / < 等字符，塞进 HTML tooltip 前先转义。 */
+    private static String escapeHtml(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private static String shorten(String path) {
