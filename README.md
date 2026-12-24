@@ -3,10 +3,11 @@
 > 角色库驱动的出图任务管理器（Java SE 课程作品）
 >
 > **2026-12 改版**：角色数据改为 **Anima 角色库快照**（只读，214 张 base 卡 + 3 张旧自定义卡）；
-> 增加 **采集新角色**（调用 Anima 采集后端）、**refcard（角色参考卡）**、**使用引导** 与 **创作词**。
+> 增加 **采集新角色**（Java 本地轻量采集：Danbooru + 可选 LLM）、**refcard（角色参考卡）**、**使用引导** 与 **创作词**。
 > **2026-12-24 已落地**：LLM 提示词润色、本地提示词库（904 条，其中 551 条带中文/英文 description）、
 > 本地模型扫描（20 秒刷新）、节点工作流（节点图 → 编译 → ComfyUI，已用新链路真实出图）、
 > 图生图（底图 → latent → 手选 denoise 重绘）与角色标准预览。
+> **2026-12-25**：采集新角色改为 Java 内置的轻量链路；Anima 后端采集保留为可选进阶入口。
 > 组员先读：[docs/角色库模块-功能说明与实现思路.md](docs/角色库模块-功能说明与实现思路.md)
 > （按“功能是什么 / 数据从哪来 / 实现思路 / 怎么验收”写，带分工与答辩提纲）。
 > 整体设计（节点化 Anima 工作流 / 本地模型扫描 / 提示词库 / 润色）：
@@ -30,6 +31,7 @@
 [docs/screenshots/compare-before-after.png](docs/screenshots/compare-before-after.png)。
 角色标准预览大图：[docs/screenshots/character-preview.png](docs/screenshots/character-preview.png)。
 图生图真实重绘（denoise 0.5）：[docs/screenshots/img2img-result.png](docs/screenshots/img2img-result.png)。
+本地轻量采集对话框：[docs/screenshots/local-collect.png](docs/screenshots/local-collect.png)。
 
 ---
 
@@ -40,8 +42,8 @@
 | JDK | 17 及以上（开发验证用 23.0.2） |
 | 第三方依赖 | **无**（HTTP 用 JDK 自带 HttpClient，JSON 自己解析） |
 | 联网 | 离线模式不需要；加 --online 才连本机 ComfyUI |
-| Node.js | **仅导出角色库快照 / 采集入库后刷新快照时用**（`tools/sync_anima_library.js`，Node 18+）；纯出图不需要 |
-| Anima 后端 | 仅「采集新角色」时需要（默认 `http://127.0.0.1:8000`）；不采集不需要 |
+| Node.js | **仅导出 Anima 角色库快照 / 可选的 Anima 后端采集后刷新快照时用**（`tools/sync_anima_library.js`，Node 18+）；默认本地采集和纯出图都不需要 |
+| Anima 后端 | 仅可选的「从 Anima 后端采集」需要（默认 `http://127.0.0.1:8000`）；默认本地采集不需要 |
 
 ---
 
@@ -71,20 +73,21 @@ AnimaLite/
 │  ├─ prompt_library/{seed,library}.json  本地提示词库（904 条，中文优先；.bak 运行时生成）
 │  ├─ workflow_defs/anima_default.json    节点工作流定义（animlite.workflow.v1）
 │  ├─ workflows/anima_basic.json          旧 API 模板，仅作编译等价性对照
-│  ├─ cards/*.json                        旧的自定义卡（3 张 OC，继续兼容）
+│  ├─ cards/*.json                        旧自定义卡（3 张 OC）+ Java 本地采集角色（local_*.json）
 │  └─ history.jsonl                       运行后自动生成的出图历史
 ├─ out/                                   出图产物（离线模式是占位图）
 └─ src/animlite/
    ├─ Main.java                           入口：装配依赖 / 菜单 / 自检
    ├─ TestAll.java                        全模块自测入口
-   ├─ model/       Artifact(抽象)；CharacterCard, RefCard, CollectTask, GenParams
+   ├─ model/       Artifact(抽象)；CharacterCard, RefCard, CharacterDraft, CollectTask, GenParams
    │               LoraSpec, PromptTerm, PromptCategory, ModelEntry, ModelKind
    ├─ backend/     ImageBackend(接口) ← ComfyUIBackend, MockBackend；AnimaClient
    ├─ service/     CharacterRepository, PromptComposer, TaskQueue, HistoryStore,
-   │               CollectService, LibrarySync, LocalModelCatalog, ModelRefreshService,
+   │               CollectService, LibrarySync, LocalCharacterCollector, LocalCharacterStore,
+   │               LocalModelCatalog, ModelRefreshService,
    │               LlmConfig, PromptPolishService, PromptLibraryService, AppSettings
    ├─ workflow/    WorkflowGraph / Node / Edge / NodeType, WorkflowValidator, WorkflowCompiler
-   ├─ ui/          ConsoleMenu；gui/ MainFrame + Collect / PromptPolish / PromptLibrary /
+   ├─ ui/          ConsoleMenu；gui/ MainFrame + LocalCollect / Collect / PromptPolish / PromptLibrary /
    │               ModelCatalog / ImagePreview 对话框 + GuideDialog + Frameshot
    ├─ util/        Json(极简解析/序列化), Log, Placeholder(内置占位图)
    └─ exception/   CardParseException, BackendException
@@ -112,10 +115,11 @@ run.bat --polish="紫色长发，暖光，看向观众"   :: 命令行真调一�
 
 1. 双击 `gui.bat`；菜单「帮助 → 使用引导…」有同样内容的图文提示。
 2. 左侧搜角色（例如 `菲伦` / `fern`）→ 右侧看 refcard → 调参数 → 在「创作词」写创作草稿（场景 / 光照 / 动作 / 表情 / 构图；可用「润色…」让 LLM 扩写）→ 点「提交任务」。
-3. 「数据 → 采集新角色…」可调 Anima 采集后端打卡新角色（需要 Anima backend 在 `127.0.0.1:8000`）：
-   发起 → 轮询 → 审阅 verify 摘要 → 「确认入库（暂时）」→ 导出脚本自动刷新快照。
+3. 「数据 → 采集新角色（自动整理并入库）…」：填角色名 → 自动查 Danbooru →（可选 LLM）整理成草稿 →
+   核对标签 → 保存到本地角色库。**不需要 Anima 后端**；有完整 Anima 大项目时仍可用菜单里的
+   「从 Anima 后端采集（可选）…」。
 
-组员本机怎么配 key、没有 Anima 大项目时怎么加自定义角色：见
+组员本机怎么配 key、怎么用本地采集加角色、离线怎么写自定义卡：见
 [组员配置与新增角色教程.md](docs/组员配置与新增角色教程.md)。
 
 **快照怎么来：**
@@ -138,8 +142,28 @@ python tools\sync_character_previews.py
 换 Anima 路径：`set ANIMA_ROOT=E:\某处\Anima` 再跑；或 `run.bat --anima-root=...` 配合
 `--sync-library`。Anima 目录默认 `D:\AI\Anima`。
 
-命令行新参数：`--anima=http://127.0.0.1:8000`（采集后端）、`--anima-root=D:\AI\Anima`、
+命令行新参数：`--anima=http://127.0.0.1:8000`（可选 Anima 采集后端）、`--anima-root=D:\AI\Anima`、
 `--sync-library`（导出后退出）、`--polish=<草稿>`（LLM 润色冒烟）。完整列表：`run.bat --help`。
+
+### 采集新角色（Java 本地轻量版）
+
+主入口：菜单 **数据 → 采集新角色（自动整理并入库）…**，或下方「采集新角色…」按钮。
+整条链路都在 Java 里完成，**不依赖 Anima 大项目、Python 后端或 Node**：
+
+1. 填角色名（英文更容易命中）和作品（可空），点 **自动采集**。
+2. Java 调 Danbooru 的公开接口：`tags.json` 找 character 标签候选 → `posts.json` 统计帖子里的
+   通用标签 → `wiki_pages.json` 取摘要；按帖子频率和规则归出外观 / 服装标签。
+3. 如果 `data/settings.json` 的 `llm` 已配置（与润色共用，见下一节），再让模型在候选标签里
+   整理中文名、外观、服装和说明；未配置或调用失败时退回规则归类，仍能采集。
+4. 草稿会在对话框里**可编辑**：显示名、英文名、触发词、主体、外观 / 服装 / 负面标签都能改。
+   点 **保存到本地角色库** 后写 `data/cards/local_<标签>.json`，角色库立刻重载并选中新角色。
+5. 同一个 Danbooru 标签再次采集会提示覆盖。旧的自定义卡、`data/library/characters.json`
+   快照都不受影响；无需重新导出 Anima 快照。
+
+说明：自动采集需要联网；没网时可以手动填下面的字段保存，或用 `data/cards/*.json` 手工自定义卡。
+Danbooru 的帖子标签只代表常见画法，不等于官方设定，保存前请核对；LLM 整理的标签被限制在
+Danbooru 候选标签内，不会凭空生成新标签。组员配置、key 申请和离线方案见
+[组员配置与新增角色教程.md](docs/组员配置与新增角色教程.md)。
 
 ### 提示词润色（LLM）
 
@@ -397,6 +421,7 @@ classDiagram
 | 定时轮询服务 | service/CollectService | ScheduledExecutorService daemon；3s 轮询；终态停止；回调切 EDT |
 | 外部进程 IO | service/LibrarySync | ProcessBuilder 调 Node 导出脚本；读进程输出；失败信息提示 |
 | 采集对话框 | ui/gui/CollectDialog | 输入/进度/verify 摘要/确认按钮；后台线程 + invokeLater |
+| 本地轻量采集 | service/LocalCharacterCollector + LocalCharacterStore + ui/gui/LocalCollectDialog | HttpClient 调 Danbooru 的 tags/posts/wiki；JSON 解析与标签频率统计；规则归类 + 可选 LLM 整理；Swing 后台线程；原子写入 `data/cards/local_*.json` 后重载角色库 |
 | 使用引导 | ui/gui/GuideDialog + ConsoleMenu.printGuide | 每一步说清楚做什么；三分钟上手 |
 
 **2026-12-23/24 冲刺新增的落点：**
@@ -441,7 +466,9 @@ classDiagram
 4. 目前无鉴权、无并发上限配置，属于课程规模。
 5. 没有引入 JUnit（课程机房零依赖），但已有 `test.bat` 的模块自测 + `--selftest` 端到端；测试类放在 `src` 里。
 6. 界面没有做国际化（硬编码中文）、没有记住上次选择的参数，属于课程规模。
-7. 「采集新角色」需要 Node.js + Anima 大项目 backend 在跑；离线时只能浏览快照、采集按钮会提示不可用。
+7. 「采集新角色」的本地轻量版需要联网访问 Danbooru；未配 LLM 时按帖子频率与词形规则归类，质量有限。
+   它只覆盖 Danbooru 一个来源，不代表完整官方设定；原 Anima 后端采集保留为可选进阶，需要 Node.js +
+   Anima 大项目 backend 在跑；离线时仍可浏览快照和手写自定义卡。
 8. 角色库快照只导 base 形态，218 个 Anima 角色里 4 个未纳入导出，实际导出 214 张；另有 3 张旧 OC 自定义卡。
 9. 节点化第一版是**固定槽位的线性链**（不是自由连线画布）；GUI 的节点清单/编译预览是只读的，完整节点参数编辑尚未做（`img2img` 有专用设置对话框，放大/对比有演示开关）。真实出图已验证：默认 txt2img、`upscale_model` + `compare_image`（放大 2x + 并排对比，1724×1356）、`img2img`（denoise 0.5，832×1216，35s）；`adetailer` 仍只有编译器与离线单测，默认 `detector` 为空、没有真实出图。对比合成用 Comfyroll `CR Simple Image Compare`（核心 `ImageCompare` 只是前端滑杆、不产可保存合成图），需要装 Comfyroll 扩展；默认 txt2img 没有前后差异时，单开 compare 会中文报错。角色标准预览是 `data/previews/` 的 208 张 standard 缩略图；任务产物预览只读 `out/` 下文件。
 10. 提示词库：本地搜索/分类/收藏/新增/编辑/删除/恢复备份已完成；CSV/JSON 导入导出、Danbooru Wiki 在线查询未做（Wiki 是设计中的加分项）；种子 904 条来自 Anima 翻译表；目前 551 条带 `description`，其余留空可手动补。
@@ -453,12 +480,14 @@ classDiagram
 ## 八、与 Anima 的关系
 
 Anima 是 Node.js + Python 的完整出图体系（角色库、校准库、多底模、自然语言翻译）。
-本项目从它那里取六样东西（都是**只读/复用**，不重写采集）：
+本项目从它那里复用角色与提示词资产；采集主路径已改为 Java 内轻量实现，不再重写 Anima 的四源管线：
 
 1. **角色库数据**：`tools/sync_anima_library.js` 读 Anima `character-db`（经 `char_loader`）导出快照
    `data/library/characters.json`：只含 base 形态、appearance/clothing 标签；
-2. **采集流程**：Java 的「采集新角色」只做 HTTP 客户端——`POST /api/collect` → 轮询任务 → 看 verify →
-   用户点确认（`finalize:false` 暂时落库）→ 导出快照刷新。四源采集 / LLM 提炼 / 校验 / 事务化落库全在 Anima 后端；
+2. **采集流程的分工**：默认走 Java 内置的轻量采集（Danbooru tags/posts/wiki → 可选 LLM 整理 →
+   `data/cards/local_*.json`）。如果本机有完整 Anima 大项目，仍可在菜单选「从 Anima 后端采集（可选）…」：
+   Java 只做 HTTP 客户端——`POST /api/collect` → 轮询任务 → 看 verify → 用户点确认（`finalize:false`）
+   → 导出快照刷新；四源采集 / LLM 提炼 / 事务化落库仍在 Anima 后端；
 3. **refcard 思路**：Java 的 `RefCard` 是快照里一条 CharacterCard 的只读视图，界面展示与提示词身份块共用它。
 4. **提示词库种子**：`tools/sync_prompt_library.js` 从 Anima `calibration/reference/translations.json` 导出
    常用子集（904 条，只读源文件，结果提交在 `data/prompt_library/`）。

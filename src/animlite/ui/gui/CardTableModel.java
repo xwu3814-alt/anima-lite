@@ -97,7 +97,8 @@ public class CardTableModel extends AbstractTableModel {
             case 1: return card.getNameEn();
             case 2: return card.getWorkName().isEmpty() ? card.getSeries() : card.getWorkName();
             case 3: return card.getMorph();
-            case 4: return "anima".equalsIgnoreCase(card.getSource()) ? "Anima" : "自定义";
+            case 4: return "anima".equalsIgnoreCase(card.getSource()) ? "Anima"
+                : ("local".equalsIgnoreCase(card.getSource()) ? "本地采集" : "自定义");
             case 5: return card.getTags().size();
             default: return "";
         }

@@ -1,6 +1,7 @@
 package animlite;
 
 import animlite.service.LocalModelCatalogSelfTest;
+import animlite.service.LocalCharacterSelfTest;
 import animlite.service.PromptLibrarySelfTest;
 import animlite.service.PromptPolishSelfTest;
 import animlite.service.SafetyGuardSelfTest;
@@ -39,6 +40,8 @@ public final class TestAll {
         failures += run("Workflow", WorkflowSelfTest::runTests);
         // S4：本地提示词库（临时目录，CRUD + 持久化）
         failures += run("PromptLibrary", PromptLibrarySelfTest::runTests);
+        // S14：Java 本地轻量采集（本地 mock，不联网）
+        failures += run("LocalCharacter", LocalCharacterSelfTest::runTests);
 
         System.out.println();
         if (failures == 0) {

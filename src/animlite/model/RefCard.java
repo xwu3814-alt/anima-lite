@@ -44,7 +44,9 @@ public final class RefCard {
             sb.append(" (").append(card.getSeries()).append(")");
         }
         sb.append("    形态: ").append(card.getMorph()).append('\n');
-        sb.append("来源: ").append("anima".equalsIgnoreCase(card.getSource()) ? "Anima 角色库快照" : "自定义卡");
+        String source = "anima".equalsIgnoreCase(card.getSource()) ? "Anima 角色库快照"
+            : ("local".equalsIgnoreCase(card.getSource()) ? "本地采集" : "自定义卡");
+        sb.append("来源: ").append(source);
         if (!card.getStatus().isBlank()) {
             sb.append("    状态: ").append(card.getStatus());
         }

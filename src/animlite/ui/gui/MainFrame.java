@@ -73,7 +73,8 @@ import javax.swing.event.DocumentListener;
  * 2026-12 改版要点：
  *   - 角色列表来自 Anima 角色库快照（CharacterRepository.reload）；
  *   - 右侧详情 = RefCard（只读视图），也是提示词身份块的来源；
- *   - 新增「采集新角色…」入口（CollectDialog，调用 Anima 后端）；
+ *   - 「采集新角色…」：Java 本地轻量采集（Danbooru + 可选 LLM），保存到 data/cards；
+ *   - 「从 Anima 后端采集（可选）…」：原来的 Anima 大项目后端路径；
  *   - 新增「使用引导」与「创作词」。
  *
  * 线程模型（答辩必问）：
@@ -106,6 +107,8 @@ public class MainFrame extends JFrame {
     private final TaskTableModel taskModel;
     private final JTable cardTable = new JTable(cardModel);
     private final JTable taskTable;
+    /** 左侧角色搜索框；本地新增角色后清空它，保证新角色能立刻被选中显示。 */
+    private final JTextField filterField = new JTextField();
 
     private final JLabel titleLabel = new JLabel("未选择角色");
     private final JLabel metaLabel = new JLabel(" ");
@@ -261,11 +264,15 @@ public class MainFrame extends JFrame {
         JMenu dataMenu = new JMenu("数据");
         JMenuItem reload = new JMenuItem("重新加载角色库");
         reload.addActionListener(e -> reloadAll());
-        JMenuItem collect = new JMenuItem("采集新角色（Anima 后端）…");
-        collect.addActionListener(e -> openCollectDialog());
+        JMenuItem localCollect = new JMenuItem("采集新角色（自动整理并入库）…");
+        localCollect.addActionListener(e -> openLocalCollectDialog());
         JMenuItem exit = new JMenuItem("退出");
         exit.addActionListener(e -> dispose());
         dataMenu.add(reload);
+        dataMenu.add(localCollect);
+        dataMenu.addSeparator();
+        JMenuItem collect = new JMenuItem("从 Anima 后端采集（可选）…");
+        collect.addActionListener(e -> openCollectDialog());
         dataMenu.add(collect);
         dataMenu.addSeparator();
         dataMenu.add(exit);
@@ -376,7 +383,6 @@ public class MainFrame extends JFrame {
             }
         });
 
-        JTextField filterField = new JTextField();
         filterField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -527,7 +533,8 @@ public class MainFrame extends JFrame {
         JButton submitButton = new JButton("提交任务");
         submitButton.addActionListener(e -> submitTask());
         JButton collectButton = new JButton("采集新角色…");
-        collectButton.addActionListener(e -> openCollectDialog());
+        collectButton.setToolTipText("查 Danbooru 自动整理，保存到本地角色库（不需要 Anima 后端）");
+        collectButton.addActionListener(e -> openLocalCollectDialog());
         JButton openOutButton = new JButton("打开输出目录");
         openOutButton.setToolTipText("在系统文件管理器里打开本项目的 out/ 目录");
         openOutButton.addActionListener(e -> openOutputDir());
@@ -671,6 +678,40 @@ public class MainFrame extends JFrame {
         dialog.setVisible(true);
     }
 
+    private static String sourceLabel(CharacterCard card) {
+        if ("anima".equalsIgnoreCase(card.getSource())) {
+            return "Anima 角色库快照";
+        }
+        if ("local".equalsIgnoreCase(card.getSource())) {
+            return "本地采集";
+        }
+        return "自定义卡";
+    }
+
+    /**
+     * 本地轻量采集：Danbooru 抓取 + 可选 LLM 整理 → 核对 → 写 data/cards/local_*.json。
+     * 弹窗关闭且 savedId 非空时，重载角色库并选中新角色。
+     */
+    private void openLocalCollectDialog() {
+        LocalCollectDialog dialog = new LocalCollectDialog(this, root, cards);
+        dialog.setVisible(true);
+        String id = dialog.getSavedId();
+        if (id == null) {
+            return;
+        }
+        cards.reload(root);
+        filterField.setText("");
+        refreshCards();
+        int row = cardModel.indexOf(cards.get(id));
+        if (row >= 0) {
+            cardTable.setRowSelectionInterval(row, row);
+            cardTable.scrollRectToVisible(cardTable.getCellRect(row, 0, true));
+        }
+        CharacterCard added = cards.get(id);
+        showMessage("已保存本地角色：" + (added == null ? id : added.getName())
+            + "（角色库共 " + cards.size() + " 张）");
+    }
+
     /**
      * 「打开输出目录」：用系统文件管理器打开 root/out。
      * 目录不在时先建（Desktop.open 对不存在的路径会抛 IllegalArgumentException），
@@ -779,7 +820,7 @@ public class MainFrame extends JFrame {
         RefCard ref = new RefCard(card);
         titleLabel.setText(card.getName()
             + (card.getNameEn().isBlank() ? "" : "  /  " + card.getNameEn()));
-        String sourceLabel = "anima".equalsIgnoreCase(card.getSource()) ? "Anima 角色库快照" : "自定义卡";
+        String sourceLabel = sourceLabel(card);
         metaLabel.setText("作品: " + (card.getWorkName().isBlank() ? card.getSeries() : card.getWorkName())
             + "  ·  形态: " + card.getMorph()
             + "  ·  来源: " + sourceLabel

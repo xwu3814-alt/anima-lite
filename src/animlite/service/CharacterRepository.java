@@ -22,7 +22,7 @@ import java.util.Map;
  *
  * 2026-12 起的数据来源有两层：
  *   1. data/library/characters.json —— 从 Anima character-db 导出的 base 形态快照（只读）；
- *   2. data/cards/*.json           —— 本项目的自定义卡（原格式，继续兼容）。
+ *   2. data/cards/*.json           —— Java 本地采集（source=local）与旧自定义卡（source=custom）。
  * 两个来源合在一个 LinkedHashMap 里，快照先加载；id 重复时保留先加载的那张。
  *
  * 存储选型是「内存集合（LinkedHashMap）」（课程要求三选一之一），
@@ -48,7 +48,7 @@ public class CharacterRepository {
         Log.info("角色卡加载完成：成功 %d 张，跳过 %d 张", cards.size(), skipped);
     }
 
-    /** 完整重载：先读角色库快照（若存在），再读自定义卡目录。 */
+    /** 完整重载：先读角色库快照（若存在），再读本地角色卡目录（data/cards）。 */
     public void reload(Path root) {
         cards.clear();
         skipped = 0;
@@ -104,7 +104,7 @@ public class CharacterRepository {
         }
     }
 
-    /** 加载一个目录下所有 .json（自定义卡）；单个文件坏掉只跳过并告警，不影响其它卡片。 */
+    /** 加载一个目录下所有 .json（本地采集卡 / 自定义卡）；单个文件坏掉只跳过并告警，不影响其它卡片。 */
     private void loadFolder(Path dir) {
         if (!Files.isDirectory(dir)) {
             Log.warn("角色卡目录不存在：%s", dir);

@@ -1,0 +1,407 @@
+package animlite.ui.gui;
+
+import animlite.model.CharacterCard;
+import animlite.model.CharacterDraft;
+import animlite.service.CharacterRepository;
+import animlite.service.LocalCharacterCollector;
+import animlite.service.LocalCharacterStore;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.Window;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+
+/**
+ * 采集新角色（Java 本地轻量版）。
+ *
+ * 流程：角色名 → Danbooru tags / posts / wiki → （可选 LLM）整理成草稿
+ * → 用户在表单里核对/修改 → 保存到 data/cards/local_*.json。
+ *
+ * 不依赖 Anima 大项目；网络请求在后台线程里做，结果通过 invokeLater 回到 EDT。
+ */
+public final class LocalCollectDialog extends JDialog {
+
+    private static final long serialVersionUID = 1L;
+
+    private final Path root;
+    private final CharacterRepository cards;
+    private final LocalCharacterCollector collector;
+
+    private final JTextField nameField = new JTextField(16);
+    private final JTextField workField = new JTextField(16);
+    private final JComboBox<String> tagBox = new JComboBox<>();
+
+    private final JTextField displayNameField = new JTextField(26);
+    private final JTextField nameEnField = new JTextField(26);
+    private final JTextField workNameField = new JTextField(26);
+    private final JTextField triggerField = new JTextField(26);
+    private final JTextField subjectField = new JTextField(26);
+    private final JTextArea appearanceArea = new JTextArea(3, 28);
+    private final JTextArea clothingArea = new JTextArea(3, 28);
+    private final JTextField negativeField = new JTextField(26);
+
+    private final JTextArea statusArea = new JTextArea(3, 44);
+    private final JButton collectButton = new JButton("自动采集");
+    private final JButton refineButton = new JButton("按所选标签整理");
+    private final JButton saveButton = new JButton("保存到本地角色库");
+    private final JButton closeButton = new JButton("关闭");
+
+    private boolean busy;
+    private String savedId;
+    private String currentNotes = "";
+
+    public LocalCollectDialog(Window owner, Path root, CharacterRepository cards) {
+        super(owner, "采集新角色（本地轻量采集）", ModalityType.APPLICATION_MODAL);
+        this.root = root;
+        this.cards = cards;
+        this.collector = new LocalCharacterCollector(root);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+
+        setContentPane(buildContent());
+        collectButton.addActionListener(e -> autoCollect());
+        refineButton.addActionListener(e -> refineFromTagBox());
+        saveButton.addActionListener(e -> saveDraft());
+        closeButton.addActionListener(e -> dispose());
+
+        setStatus("就绪：填角色名后点「自动采集」。也可以在标签框里直接填 Danbooru 标签再点「按所选标签整理」。"
+            + "\n采集来源：danbooru.donmai.us（需要联网）；LLM：" + collector.configSummary());
+        pack();
+        setMinimumSize(new Dimension(760, getHeight()));
+        setLocationRelativeTo(owner);
+    }
+
+    /** 保存成功后为本地角色 ID；取消/关闭时为 null。 */
+    public String getSavedId() {
+        return savedId;
+    }
+
+    private JPanel buildContent() {
+        JPanel rootPanel = new JPanel(new BorderLayout(8, 8));
+        rootPanel.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+
+        JPanel top = new JPanel(new BorderLayout(0, 4));
+        JLabel intro = new JLabel("<html>输入角色名（英文更容易命中）→ 查 Danbooru 的用户标签、帖子高频词和 Wiki 摘要"
+            + " → 整理成下面的草稿 → 核对后保存。<br>保存位置：<code>data/cards/local_*.json</code>，"
+            + "会立刻出现在角色库里；<b>不需要 Anima 后端</b>。</html>");
+        top.add(intro, BorderLayout.NORTH);
+        JLabel config = new JLabel("LLM 配置：" + collector.configSummary());
+        config.setForeground(new Color(0x555555));
+        top.add(config, BorderLayout.SOUTH);
+        rootPanel.add(top, BorderLayout.NORTH);
+
+        tagBox.setEditable(true);
+        tagBox.setPrototypeDisplayValue("fern_(sousou_no_frieren)");
+        tagBox.setToolTipText("可从候选里选，也可以直接填 Danbooru 角色标签（如 fern_(sousou_no_frieren)）");
+
+        for (JTextArea area : new JTextArea[]{appearanceArea, clothingArea}) {
+            area.setLineWrap(true);
+            area.setWrapStyleWord(true);
+        }
+        statusArea.setEditable(false);
+        statusArea.setLineWrap(true);
+        statusArea.setWrapStyleWord(true);
+        statusArea.setOpaque(false);
+        statusArea.setBorder(BorderFactory.createEmptyBorder(4, 2, 0, 2));
+        statusArea.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
+
+        JPanel form = new JPanel(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(4, 4, 4, 4);
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.anchor = GridBagConstraints.WEST;
+        int y = 0;
+
+        c.gridy = y;
+        c.gridx = 0;
+        c.weightx = 0;
+        form.add(new JLabel("角色名"), c);
+        c.gridx = 1;
+        c.weightx = 1;
+        form.add(nameField, c);
+        c.gridx = 2;
+        c.weightx = 0;
+        form.add(new JLabel("作品（可空）"), c);
+        c.gridx = 3;
+        c.weightx = 1;
+        form.add(workField, c);
+
+        y++;
+        c.gridy = y;
+        c.gridx = 0;
+        c.weightx = 0;
+        form.add(new JLabel("Danbooru 标签"), c);
+        c.gridx = 1;
+        c.weightx = 1;
+        c.gridwidth = 1;
+        form.add(tagBox, c);
+        c.gridx = 2;
+        c.gridwidth = 1;
+        JPanel findButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        findButtons.add(collectButton);
+        findButtons.add(refineButton);
+        c.gridwidth = 2;
+        form.add(findButtons, c);
+        c.gridwidth = 1;
+
+        addField(form, c, ++y, "显示名称", displayNameField);
+        addField(form, c, ++y, "英文名", nameEnField);
+        addField(form, c, ++y, "作品名", workNameField);
+        addField(form, c, ++y, "触发词（英文）", triggerField);
+        addField(form, c, ++y, "主体标签", subjectField);
+        addArea(form, c, ++y, "外观标签", appearanceArea);
+        addArea(form, c, ++y, "服装标签", clothingArea);
+        addField(form, c, ++y, "负面词（可空）", negativeField);
+
+        JLabel hint = new JLabel("提示：标签用英文逗号分隔；建议使用 Danbooru 标签写法（小写、下划线）。"
+            + "直接改下面的字段后再保存也可以。");
+        hint.setForeground(new Color(0x666666));
+        c.gridy = ++y;
+        c.gridx = 0;
+        c.gridwidth = 4;
+        c.weightx = 1;
+        form.add(hint, c);
+
+        rootPanel.add(form, BorderLayout.CENTER);
+
+        JPanel south = new JPanel(new BorderLayout(6, 6));
+        south.add(statusArea, BorderLayout.CENTER);
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        buttons.add(saveButton);
+        buttons.add(closeButton);
+        south.add(buttons, BorderLayout.SOUTH);
+        rootPanel.add(south, BorderLayout.SOUTH);
+        return rootPanel;
+    }
+
+    private static void addField(JPanel form, GridBagConstraints c, int y, String label, JTextField field) {
+        c.gridy = y;
+        c.gridx = 0;
+        c.gridwidth = 1;
+        c.weightx = 0;
+        form.add(new JLabel(label), c);
+        c.gridx = 1;
+        c.gridwidth = 3;
+        c.weightx = 1;
+        form.add(field, c);
+        c.gridwidth = 1;
+    }
+
+    private static void addArea(JPanel form, GridBagConstraints c, int y, String label, JTextArea area) {
+        c.gridy = y;
+        c.gridx = 0;
+        c.gridwidth = 1;
+        c.weightx = 0;
+        form.add(new JLabel(label), c);
+        c.gridx = 1;
+        c.gridwidth = 3;
+        c.weightx = 1;
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setPreferredSize(new Dimension(560, 64));
+        form.add(scroll, c);
+        c.gridwidth = 1;
+    }
+
+    private void setStatus(String text) {
+        statusArea.setText(text == null ? "" : text);
+        statusArea.setCaretPosition(0);
+    }
+
+    private void setBusy(boolean value) {
+        busy = value;
+        collectButton.setEnabled(!value);
+        refineButton.setEnabled(!value);
+        saveButton.setEnabled(!value);
+        closeButton.setEnabled(!value);
+    }
+
+    /** 取当前标签框里的文本（编辑框里的内容优先于下拉选择）。 */
+    private String selectedTag() {
+        Object item = tagBox.isEditable() ? tagBox.getEditor().getItem() : tagBox.getSelectedItem();
+        return LocalCharacterStore.normalizeTag(item == null ? "" : String.valueOf(item));
+    }
+
+    private void autoCollect() {
+        if (busy) {
+            return;
+        }
+        final String name = nameField.getText().trim();
+        final String work = workField.getText().trim();
+        if (name.isEmpty()) {
+            setStatus("请先填写角色名（推荐填英文名 / Danbooru 标签里的名字）。");
+            nameField.requestFocusInWindow();
+            return;
+        }
+        setBusy(true);
+        setStatus("正在查 Danbooru 的 character 标签候选…");
+        new Thread(() -> {
+            try {
+                List<LocalCharacterCollector.Candidate> candidates = collector.searchCandidates(name, work);
+                if (candidates.isEmpty()) {
+                    SwingUtilities.invokeLater(() -> {
+                        setStatus("没有找到匹配的 character 标签。请改成英文名，或直接在标签框里填 Danbooru 标签"
+                            + "（例如 fern_(sousou_no_frieren)），再点「按所选标签整理」。");
+                        setBusy(false);
+                    });
+                    return;
+                }
+                final String tag = candidates.get(0).tag();
+                final int count = candidates.get(0).postCount();
+                SwingUtilities.invokeLater(() -> {
+                    tagBox.removeAllItems();
+                    for (LocalCharacterCollector.Candidate item : candidates) {
+                        tagBox.addItem(item.tag());
+                    }
+                    tagBox.setSelectedItem(tag);
+                    setStatus("找到 " + candidates.size() + " 个候选，正在整理 " + tag + "（" + count + " 条帖子）…");
+                });
+                CharacterDraft draft = collector.collect(tag, name, work);
+                SwingUtilities.invokeLater(() -> {
+                    applyDraft(draft, tag);
+                    setBusy(false);
+                });
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                SwingUtilities.invokeLater(() -> {
+                    setStatus("采集被中断。");
+                    setBusy(false);
+                });
+            } catch (Exception e) {
+                SwingUtilities.invokeLater(() -> {
+                    setStatus("采集失败：" + messageOf(e));
+                    setBusy(false);
+                });
+            }
+        }, "local-character-search").start();
+    }
+
+    private void refineFromTagBox() {
+        if (busy) {
+            return;
+        }
+        final String tag = selectedTag();
+        if (tag.isEmpty()) {
+            setStatus("请先点「自动采集」，或在标签框里填一个 Danbooru 角色标签。");
+            return;
+        }
+        final String name = nameField.getText().trim();
+        final String work = workField.getText().trim();
+        setBusy(true);
+        setStatus("正在从 Danbooru 整理 " + tag + " …");
+        new Thread(() -> {
+            try {
+                CharacterDraft draft = collector.collect(tag, name, work);
+                SwingUtilities.invokeLater(() -> {
+                    applyDraft(draft, tag);
+                    setBusy(false);
+                });
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                SwingUtilities.invokeLater(() -> {
+                    setStatus("采集被中断。");
+                    setBusy(false);
+                });
+            } catch (Exception e) {
+                SwingUtilities.invokeLater(() -> {
+                    setStatus("整理失败：" + messageOf(e));
+                    setBusy(false);
+                });
+            }
+        }, "local-character-refine").start();
+    }
+
+    private void applyDraft(CharacterDraft draft, String tag) {
+        tagBox.setSelectedItem(tag);
+        displayNameField.setText(draft.name());
+        nameEnField.setText(draft.nameEn());
+        workNameField.setText(draft.workName());
+        triggerField.setText(draft.trigger());
+        subjectField.setText(draft.subject());
+        appearanceArea.setText(String.join(", ", draft.appearance()));
+        clothingArea.setText(String.join(", ", draft.clothing()));
+        negativeField.setText(String.join(", ", draft.negative()));
+        appearanceArea.setCaretPosition(0);
+        clothingArea.setCaretPosition(0);
+        currentNotes = draft.notes();
+        String text = draft.warning();
+        if (!draft.notes().isBlank()) {
+            text = (text.isBlank() ? "" : text + "\n") + "说明：" + draft.notes();
+        }
+        setStatus(text.isBlank() ? "已整理出草稿，请核对后保存。" : text);
+    }
+
+    private void saveDraft() {
+        if (busy) {
+            return;
+        }
+        String tag = selectedTag();
+        String name = displayNameField.getText().trim();
+        String nameEn = nameEnField.getText().trim();
+        String workName = workNameField.getText().trim();
+        String trigger = triggerField.getText().trim();
+        String subject = subjectField.getText().trim();
+        if (name.isEmpty()) {
+            setStatus("显示名称不能为空。");
+            displayNameField.requestFocusInWindow();
+            return;
+        }
+        if (trigger.isEmpty() && nameEn.isEmpty()) {
+            setStatus("请填写触发词或英文名（也可以先点「自动采集」自动填入）。");
+            return;
+        }
+        CharacterDraft draft = new CharacterDraft(
+            tag, name, nameEn,
+            LocalCharacterStore.workFromTag(tag), workName,
+            trigger, subject,
+            LocalCharacterStore.parseTags(appearanceArea.getText()),
+            LocalCharacterStore.parseTags(clothingArea.getText()),
+            LocalCharacterStore.parseTags(negativeField.getText()),
+            currentNotes, "");
+        String id = LocalCharacterStore.idFor(draft);
+        CharacterCard existing = cards.get(id);
+        boolean overwrite = false;
+        if (existing != null) {
+            int answer = JOptionPane.showConfirmDialog(this,
+                "本地角色库已有 " + id + "（" + existing.getName() + "）。要覆盖它吗？",
+                "覆盖确认", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (answer != JOptionPane.YES_OPTION) {
+                return;
+            }
+            overwrite = true;
+        }
+        try {
+            LocalCharacterStore.save(root, draft, overwrite);
+            savedId = id;
+            dispose();
+        } catch (Exception e) {
+            setStatus("保存失败：" + messageOf(e));
+        }
+    }
+
+    private static String messageOf(Exception e) {
+        String msg = e.getMessage();
+        if (msg == null || msg.isBlank()) {
+            return e.getClass().getSimpleName();
+        }
+        return msg.replaceAll("\\s+", " ").trim();
+    }
+}

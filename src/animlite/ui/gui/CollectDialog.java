@@ -59,7 +59,7 @@ public class CollectDialog extends JDialog {
 
     public CollectDialog(Frame owner, CharacterRepository cards, Path root, Path animaRoot,
                          String animaUrl, Runnable onLibraryChanged) {
-        super(owner, "采集新角色（调用 Anima 采集后端）", true);
+        super(owner, "采集新角色（Anima 后端 · 可选）", true);
         this.cards = cards;
         this.root = root;
         this.animaRoot = animaRoot;
