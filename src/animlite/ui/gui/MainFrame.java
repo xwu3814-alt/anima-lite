@@ -123,8 +123,8 @@ public class MainFrame extends JFrame {
     private boolean offlineMode;
     private final JSpinner widthSpinner = intSpinner(832, 64, 2048, 8);
     private final JSpinner heightSpinner = intSpinner(1216, 64, 2048, 8);
-    private final JSpinner stepsSpinner = intSpinner(20, 1, 100, 1);
-    private final JSpinner cfgSpinner = decSpinner(5.0, 0.0, 30.0, 0.5);
+    private final JSpinner stepsSpinner = intSpinner(10, 1, 100, 1);
+    private final JSpinner cfgSpinner = decSpinner(1.0, 0.0, 30.0, 0.5);
     private final JTextField seedField = new JTextField("-1", 10);
     private final JLabel statusLabel = new JLabel("就绪");
     private final JLabel modeLabel = new JLabel("文生图");

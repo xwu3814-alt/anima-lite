@@ -170,8 +170,8 @@ public final class WorkflowSelfTest {
 
         Map<String, Object> ks = inputs(api, "ksampler");
         expectInt(ks.get("seed"), 42, "KSampler.seed");
-        expectInt(ks.get("steps"), 20, "KSampler.steps");
-        expectDouble(ks.get("cfg"), 5.0, "KSampler.cfg");
+        expectInt(ks.get("steps"), 10, "KSampler.steps");
+        expectDouble(ks.get("cfg"), 1.0, "KSampler.cfg");
         expect("er_sde".equals(ks.get("sampler_name")), "sampler_name 应为 er_sde");
         expect("simple".equals(ks.get("scheduler")), "scheduler 应为 simple");
         expectDouble(ks.get("denoise"), 1.0, "txt2img KSampler.denoise");
@@ -244,8 +244,8 @@ public final class WorkflowSelfTest {
     private static void testContextDefaultsAndOverride() throws Exception {
         CompileContext defaults = new CompileContext();
         expect(defaults.getWidth() == 832 && defaults.getHeight() == 1216, "默认尺寸应为 832x1216");
-        expect(defaults.getSteps() == 20, "默认 steps 应为 20");
-        expect(defaults.getCfg() == 5.0, "默认 cfg 应为 5.0");
+        expect(defaults.getSteps() == 10, "默认 steps 应为 10");
+        expect(defaults.getCfg() == 1.0, "默认 cfg 应为 1.0");
         expect(defaults.getSeed() == -1L, "默认 seed 应为 -1");
         expect("er_sde".equals(defaults.getSampler()), "默认 sampler 应为 er_sde");
         expect("simple".equals(defaults.getScheduler()), "默认 scheduler 应为 simple");
@@ -605,7 +605,7 @@ public final class WorkflowSelfTest {
         Map<String, Object> ks = inputs(api, "ksampler");
         expectRef(ks.get("latent_image"), "vae_encode", 0, "KSampler.latent_image 应接 VAEEncode");
         expectDouble(ks.get("denoise"), 0.45, "img2img denoise 应取节点 params");
-        expectDouble(ks.get("cfg"), 5.0, "img2img cfg 默认值");
+        expectDouble(ks.get("cfg"), 1.0, "img2img cfg 默认值");
         expectRef(inputs(api, "vae_decode").get("samples"), "ksampler", 0, "VAEDecode.samples");
         expectRef(inputs(api, "save_image").get("images"), "vae_decode", 0, "SaveImage.images");
         expectRef(inputs(api, "preview_image").get("images"), "vae_decode", 0, "PreviewImage.images");
@@ -718,8 +718,8 @@ public final class WorkflowSelfTest {
         expectDouble(in.get("denoise"), 0.4, "FaceDetailer.denoise");
         expectDouble(in.get("bbox_threshold"), 0.35, "FaceDetailer.bbox_threshold");
         expectInt(in.get("seed"), 4242, "FaceDetailer.seed 默认复用主 seed");
-        expectInt(in.get("steps"), 20, "FaceDetailer.steps 默认复用主 steps");
-        expectDouble(in.get("cfg"), 5.0, "FaceDetailer.cfg 默认复用主 cfg");
+        expectInt(in.get("steps"), 10, "FaceDetailer.steps 默认复用主 steps");
+        expectDouble(in.get("cfg"), 1.0, "FaceDetailer.cfg 默认复用主 cfg");
         expect("er_sde".equals(in.get("sampler_name")), "FaceDetailer.sampler_name 默认复用主 sampler");
         expect("simple".equals(in.get("scheduler")), "FaceDetailer.scheduler 默认复用主 scheduler");
         expectDouble(in.get("guide_size"), 512.0, "FaceDetailer guide_size 默认 512");

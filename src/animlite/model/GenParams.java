@@ -3,12 +3,12 @@ package animlite.model;
 /** 生成参数：尺寸、采样步数、CFG、随机种子。 */
 public class GenParams {
 
-    // 默认值按「非蒸馏底模」的常规配法：20 步 / CFG 5.0。
-    // 蒸馏模型（anima_turboV11 这类）要 8 步 / 1.0，写在角色卡的 "params" 里覆盖。
+    // 默认值按「蒸馏/快速底模」的常规配法：10 步 / CFG 1.0（2026-12-24 从 20/5.0 调整）。
+    // 非蒸馏底模可在角色卡的 "params" 里覆盖成 20-30 步 / CFG 4-7。
     private int width = 832;
     private int height = 1216;
-    private int steps = 20;
-    private double cfg = 5.0;
+    private int steps = 10;
+    private double cfg = 1.0;
     private long seed = -1L;
 
     public GenParams() {

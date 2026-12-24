@@ -16,7 +16,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * 内置默认值。模型名（unetName / clipName / vaeName）与 clipType 只从本类取，
  * 缺失或空白直接抛 {@link WorkflowException}，绝不输出占位符。</p>
  *
- * <p>内置默认值：832x1216、steps=20、cfg=5.0、seed=-1（随机）、sampler=er_sde、
+ * <p>内置默认值：832x1216、steps=10、cfg=1.0、seed=-1（随机）、sampler=er_sde、
  * scheduler=simple、img2img denoise=0.55；clipType 默认 stable_diffusion（沿用旧后端）。
  * 所有 setter 都返回 this，可链式调用。</p>
  */
@@ -24,8 +24,8 @@ public final class CompileContext {
 
     public static final int DEFAULT_WIDTH = 832;
     public static final int DEFAULT_HEIGHT = 1216;
-    public static final int DEFAULT_STEPS = 20;
-    public static final double DEFAULT_CFG = 5.0;
+    public static final int DEFAULT_STEPS = 10;
+    public static final double DEFAULT_CFG = 1.0;
     public static final long DEFAULT_SEED = -1L;
     public static final String DEFAULT_SAMPLER = "er_sde";
     public static final String DEFAULT_SCHEDULER = "simple";
