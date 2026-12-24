@@ -1221,11 +1221,12 @@ public class MainFrame extends JFrame {
                 }
             }
             if (System.currentTimeMillis() >= statusMessageUntil) {
-                statusLabel.setText("后端 " + backend.name()
+                String base = "后端 " + backend.name()
                     + " ｜ 进行中 " + queue.runningCount() + " 个 ｜ 已提交 " + snap.size()
                     + " 个 ｜ 本地模型 " + modelCatalog.count()
-                    + " 个（" + (modelCatalog.isAvailable() ? "目录可用" : shorten(modelCatalog.getStatus())) + "）"
-                    + (offlineMode ? " ｜ 离线模式：工作流 / 底模不可用" : ""));
+                    + " 个（" + (modelCatalog.isAvailable() ? "目录可用" : shorten(modelCatalog.getStatus())) + "）";
+                // 离线提示放最前面：状态栏右侧会被窗口宽度裁掉，放末尾看不见
+                statusLabel.setText(offlineMode ? "离线模式：工作流 / 底模不可用 ｜ " + base : base);
             }
         });
         timer.start();
