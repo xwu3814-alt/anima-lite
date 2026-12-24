@@ -7,7 +7,8 @@
 > **2026-12-24 已落地**：LLM 提示词润色、本地提示词库（904 条，其中 551 条带中文/英文 description）、
 > 本地模型扫描（20 秒刷新）、节点工作流（节点图 → 编译 → ComfyUI，已用新链路真实出图）、
 > 图生图（底图 → latent → 手选 denoise 重绘）与角色标准预览。
-> **2026-12-25**：采集新角色改为 Java 内置的轻量链路；Anima 后端采集保留为可选进阶入口。
+> **2026-12-25**：新增角色改为 Java 内置的轻量链路（自动采集 + 手动新增，保存前统一检查标签）；
+> Anima 后端采集保留为可选进阶入口。
 > 组员先读：[docs/角色库模块-功能说明与实现思路.md](docs/角色库模块-功能说明与实现思路.md)
 > （按“功能是什么 / 数据从哪来 / 实现思路 / 怎么验收”写，带分工与答辩提纲）。
 > 整体设计（节点化 Anima 工作流 / 本地模型扫描 / 提示词库 / 润色）：
@@ -32,6 +33,7 @@
 角色标准预览大图：[docs/screenshots/character-preview.png](docs/screenshots/character-preview.png)。
 图生图真实重绘（denoise 0.5）：[docs/screenshots/img2img-result.png](docs/screenshots/img2img-result.png)。
 本地轻量采集对话框：[docs/screenshots/local-collect.png](docs/screenshots/local-collect.png)。
+手动新增角色对话框：[docs/screenshots/manual-add.png](docs/screenshots/manual-add.png)。
 
 ---
 
@@ -115,9 +117,9 @@ run.bat --polish="紫色长发，暖光，看向观众"   :: 命令行真调一�
 
 1. 双击 `gui.bat`；菜单「帮助 → 使用引导…」有同样内容的图文提示。
 2. 左侧搜角色（例如 `菲伦` / `fern`）→ 右侧看 refcard → 调参数 → 在「创作词」写创作草稿（场景 / 光照 / 动作 / 表情 / 构图；可用「润色…」让 LLM 扩写）→ 点「提交任务」。
-3. 「数据 → 采集新角色（自动整理并入库）…」：填角色名 → 自动查 Danbooru →（可选 LLM）整理成草稿 →
-   核对标签 → 保存到本地角色库。**不需要 Anima 后端**；有完整 Anima 大项目时仍可用菜单里的
-   「从 Anima 后端采集（可选）…」。
+3. 要自己加角色：**数据 → 采集新角色（自动整理并入库）…**（自动查 Danbooru → 整理草稿 → 保存），
+   或 **数据 → 手动新增角色…**（不联网，直接填字段）。两条路都会写入本地角色库、做同一套标签检查；
+   **不需要 Anima 后端**。
 
 组员本机怎么配 key、怎么用本地采集加角色、离线怎么写自定义卡：见
 [组员配置与新增角色教程.md](docs/组员配置与新增角色教程.md)。
@@ -145,7 +147,7 @@ python tools\sync_character_previews.py
 命令行新参数：`--anima=http://127.0.0.1:8000`（可选 Anima 采集后端）、`--anima-root=D:\AI\Anima`、
 `--sync-library`（导出后退出）、`--polish=<草稿>`（LLM 润色冒烟）。完整列表：`run.bat --help`。
 
-### 采集新角色（Java 本地轻量版）
+### 新增角色（Java 本地：自动采集 / 手动新增）
 
 主入口：菜单 **数据 → 采集新角色（自动整理并入库）…**，或下方「采集新角色…」按钮。
 整条链路都在 Java 里完成，**不依赖 Anima 大项目、Python 后端或 Node**：
@@ -164,6 +166,23 @@ python tools\sync_character_previews.py
 Danbooru 的帖子标签只代表常见画法，不等于官方设定，保存前请核对；LLM 整理的标签被限制在
 Danbooru 候选标签内，不会凭空生成新标签。组员配置、key 申请和离线方案见
 [组员配置与新增角色教程.md](docs/组员配置与新增角色教程.md)。
+
+**手动新增角色（不采集也能入库）**：菜单 **数据 → 手动新增角色…** 打开空白表单，填写显示名称、
+英文名 / 触发词、主体标签、外观标签、服装标签、负面词后保存。不需要联网、不需要 key，
+保存位置同样是 `data/cards/local_*.json`，来源显示「本地采集」。
+
+手动新增和自动采集在保存前用**同一套标签检查**（`CharacterTagValidator` + `CharacterTagRules`）：
+
+- 统一成小写、下划线写法并去重；
+- 中文名或别名能对上本地提示词库时给出英文标签建议（例如「紫色头发」→ `purple_hair`）；
+- 服装词放进外观（或外观词放进服装）会提示移到正确分类；
+- 格式不合法、或不符合提示词入库标准的标签会拦住并列出原因，改完才能保存；
+- 本地词库还没收录的标签会单独列出，保存前再确认一次（仍可写入角色提示词；
+  想补解释可到本地提示词库新增/编辑）；
+- 对话框里的 **检查标签** 按钮可以先只查看建议，不会改字段。
+
+自动采集走 `LocalCharacterCollector`，手动新增走同一个对话框的空白表单；两者保存前都调用
+`CharacterTagValidator.validate(...)`，所以手动填的词不会绕过自动采集的标准。
 
 ### 提示词润色（LLM）
 

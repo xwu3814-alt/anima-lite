@@ -266,10 +266,13 @@ public class MainFrame extends JFrame {
         reload.addActionListener(e -> reloadAll());
         JMenuItem localCollect = new JMenuItem("采集新角色（自动整理并入库）…");
         localCollect.addActionListener(e -> openLocalCollectDialog());
+        JMenuItem manualAdd = new JMenuItem("手动新增角色…");
+        manualAdd.addActionListener(e -> openManualCharacterDialog());
         JMenuItem exit = new JMenuItem("退出");
         exit.addActionListener(e -> dispose());
         dataMenu.add(reload);
         dataMenu.add(localCollect);
+        dataMenu.add(manualAdd);
         dataMenu.addSeparator();
         JMenuItem collect = new JMenuItem("从 Anima 后端采集（可选）…");
         collect.addActionListener(e -> openCollectDialog());
@@ -693,9 +696,19 @@ public class MainFrame extends JFrame {
      * 弹窗关闭且 savedId 非空时，重载角色库并选中新角色。
      */
     private void openLocalCollectDialog() {
-        LocalCollectDialog dialog = new LocalCollectDialog(this, root, cards);
+        LocalCollectDialog dialog = new LocalCollectDialog(this, root, cards, promptLibrary);
         dialog.setVisible(true);
-        String id = dialog.getSavedId();
+        reloadAfterLocalSave(dialog.getSavedId());
+    }
+
+    /** 不采集、手动填写字段后直接写入本地角色库；保存前同样走 CharacterTagValidator。 */
+    private void openManualCharacterDialog() {
+        LocalCollectDialog dialog = new LocalCollectDialog(this, root, cards, promptLibrary, true);
+        dialog.setVisible(true);
+        reloadAfterLocalSave(dialog.getSavedId());
+    }
+
+    private void reloadAfterLocalSave(String id) {
         if (id == null) {
             return;
         }

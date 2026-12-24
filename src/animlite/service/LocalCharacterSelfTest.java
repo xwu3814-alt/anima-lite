@@ -40,6 +40,7 @@ public final class LocalCharacterSelfTest {
         try {
             root = Files.createTempDirectory("animlite-local-char-");
             testStore(root.resolve("store"));
+            testTagValidator(root.resolve("validator"));
             try (MockServer mock = new MockServer()) {
                 testCollectorWithLlm(mock);
                 testCollectorWithoutLlm(mock);
@@ -129,6 +130,58 @@ public final class LocalCharacterSelfTest {
         String llmRequest = mock.lastLlmBody.get();
         check("LLM 请求包含角色标签和候选词",
             llmRequest.contains("fern_(sousou_no_frieren)") && llmRequest.contains("purple_hair"), "");
+    }
+
+    private static void testTagValidator(Path root) throws Exception {
+        Path promptDir = root.resolve("data").resolve("prompt_library");
+        Files.createDirectories(promptDir);
+        Files.copy(Path.of("data", "prompt_library", "seed.json"), promptDir.resolve("seed.json"));
+        PromptLibraryService library = new PromptLibraryService(root);
+
+        CharacterDraft good = new CharacterDraft("", "测试角色", "test", "", "测试作品",
+            "test", "1girl, solo", List.of("purple_hair", "long_hair"),
+            List.of("white_dress"), List.of(), "", "");
+        CharacterTagValidator.Result pass = CharacterTagValidator.validate(good, library);
+        check("检查通过：规则合法、词库已收录", pass.errors().isEmpty() && pass.changes().isEmpty()
+            && pass.warnings().isEmpty() && pass.libraryMissing().isEmpty(),
+            CharacterTagValidator.describe(pass));
+
+        CharacterDraft cn = new CharacterDraft("", "测试角色", "test", "", "测试作品",
+            "test", "1girl, solo", List.of("紫色头发", "紫发", "white_dress"),
+            List.of(), List.of(), "", "");
+        CharacterTagValidator.Result cnResult = CharacterTagValidator.validate(cn, library);
+        check("中文名可给出词库建议", cnResult.errors().isEmpty()
+            && cnResult.appearance().equals(List.of("purple_hair"))
+            && cnResult.clothing().equals(List.of("white_dress")), CharacterTagValidator.describe(cnResult));
+        check("中文建议在 changes 中说明", cnResult.changes().stream().anyMatch(s -> s.contains("紫色头发"))
+            && cnResult.changes().stream().anyMatch(s -> s.contains("white_dress")), cnResult.changes().toString());
+
+        CharacterDraft odd = new CharacterDraft("", "测试角色", "test", "", "测试作品",
+            "test", "1girl, Solo", List.of("Purple Hair", "smile", "long_pointy_ears"),
+            List.of(), List.of("Blurry"), "", "");
+        CharacterTagValidator.Result oddResult = CharacterTagValidator.validate(odd, library);
+        check("大小写/空白自动规范化", oddResult.appearance().contains("purple_hair")
+            && oddResult.subject().equals(List.of("1girl", "solo"))
+            && oddResult.negative().equals(List.of("blurry")), CharacterTagValidator.describe(oddResult));
+        check("表情类标签给提醒", oddResult.warnings().stream().anyMatch(s -> s.contains("smile")), oddResult.warnings().toString());
+        check("本地词库未收录单独列出", oddResult.libraryMissing().contains("long_pointy_ears"), oddResult.libraryMissing().toString());
+
+        CharacterDraft bad = new CharacterDraft("", "测试角色", "test", "", "测试作品",
+            "test", "1girl, solo", List.of("nude"), List.of("bad tag$"), List.of(), "", "");
+        CharacterTagValidator.Result badResult = CharacterTagValidator.validate(bad, library);
+        check("不允许入库的词会报错", badResult.errors().stream().anyMatch(s -> s.contains("nude")), badResult.errors().toString());
+        check("格式不合法的词会报错", badResult.errors().stream().anyMatch(s -> s.contains("bad tag$")), badResult.errors().toString());
+
+        CharacterDraft move = new CharacterDraft("", "测试角色", "test", "", "测试作品",
+            "test", "1girl, solo", List.of("white_dress"), List.of("blue_eyes"), List.of(), "", "");
+        CharacterTagValidator.Result moveResult = CharacterTagValidator.validate(move, library);
+        check("归错类的标签会移到正确列表",
+            moveResult.clothing().contains("white_dress") && moveResult.appearance().contains("blue_eyes"),
+            CharacterTagValidator.describe(moveResult));
+        check("归类调整会在 changes 中说明",
+            moveResult.changes().stream().anyMatch(s -> s.contains("white_dress"))
+                && moveResult.changes().stream().anyMatch(s -> s.contains("blue_eyes")),
+            moveResult.changes().toString());
     }
 
     private static void testCollectorWithoutLlm(MockServer mock) throws Exception {

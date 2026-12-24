@@ -18,7 +18,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 
@@ -36,7 +35,6 @@ public final class LocalCharacterCollector {
 
     public static final String DEFAULT_BASE_URL = "https://danbooru.donmai.us";
 
-    private static final Pattern TAG_PATTERN = Pattern.compile("[a-z0-9_\\-:()'.]+");
     private static final Pattern LINK_WITH_TEXT = Pattern.compile("\\[\\[[^\\]|]+\\|([^\\]]+)\\]\\]");
     private static final Pattern LINK_PLAIN = Pattern.compile("\\[\\[([^\\]]+)\\]\\]");
 
@@ -146,7 +144,7 @@ public final class LocalCharacterCollector {
             Map<String, Object> obj = Json.asObject(row);
             String tag = Json.string(obj, "name", "").trim().toLowerCase(Locale.ROOT);
             int count = Json.integer(obj, "post_count", 0);
-            if (!tag.isEmpty() && TAG_PATTERN.matcher(tag).matches()) {
+            if (!tag.isEmpty() && CharacterTagRules.isWellFormed(tag)) {
                 out.add(new Candidate(tag, count));
             }
         }
@@ -163,7 +161,7 @@ public final class LocalCharacterCollector {
     public CharacterDraft collect(String tag, String displayName, String workInput)
         throws IOException, InterruptedException {
         String normalizedTag = LocalCharacterStore.normalizeTag(tag);
-        if (normalizedTag.isEmpty() || !TAG_PATTERN.matcher(normalizedTag).matches()) {
+        if (normalizedTag.isEmpty() || !CharacterTagRules.isWellFormed(normalizedTag)) {
             throw new IOException("Danbooru 标签格式不合法：" + tag);
         }
 
@@ -198,9 +196,8 @@ public final class LocalCharacterCollector {
         }
 
         List<String> top = counts.entrySet().stream()
-            .filter(e -> !isSubjectWord(e.getKey()))
-            .filter(e -> !SafetyGuard.check(e.getKey()).isBlocked())
-            .filter(e -> !EXCLUDED_GENERAL.contains(e.getKey()))
+            .filter(e -> !CharacterTagRules.isSubjectWord(e.getKey()))
+            .filter(e -> !CharacterTagRules.isDisallowed(e.getKey()))
             .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
                 .thenComparing(Map.Entry.comparingByKey()))
             .limit(100)
@@ -309,69 +306,17 @@ public final class LocalCharacterCollector {
             .thenComparing(Map.Entry.comparingByKey()));
         for (Map.Entry<String, Integer> e : entries) {
             String t = e.getKey();
-            if (e.getValue() < min || isSubjectWord(t) || EXCLUDED_GENERAL.contains(t)
-                || SafetyGuard.check(t).isBlocked()) {
+            if (e.getValue() < min || CharacterTagRules.isSubjectWord(t)
+                || CharacterTagRules.isDisallowed(t)) {
                 continue;
             }
-            if (clothing.size() < 12 && looksLikeClothing(t)) {
+            if (clothing.size() < 12 && CharacterTagRules.looksLikeClothing(t)) {
                 clothing.add(t);
-            } else if (appearance.size() < 12 && looksLikeAppearance(t)) {
+            } else if (appearance.size() < 12 && CharacterTagRules.looksLikeAppearance(t)) {
                 appearance.add(t);
             }
         }
         return List.of(appearance, clothing);
-    }
-
-    private static boolean isSubjectWord(String tag) {
-        return Set.of("1girl", "1boy", "1other", "solo", "solo_focus", "multiple_girls",
-            "multiple_boys", "2girls", "2boys", "3girls", "3boys", "absurdres", "highres",
-            "commentary", "english_text", "artist_name", "twitter_username", "web_address",
-            "watermark", "username", "text", "speech_bubble").contains(tag);
-    }
-
-    private static final Set<String> EXCLUDED_GENERAL = Set.of(
-        "nude", "naked", "topless", "bottomless", "nipples", "nipple", "areola", "areolae",
-        "pussy", "penis", "testicles", "sex", "cum", "underwear", "panties", "bra", "bikini",
-        "swimsuit", "lingerie", "cleavage", "large_breasts", "huge_breasts", "medium_breasts",
-        "small_breasts", "breasts", "ass", "navel", "thighs", "bare_shoulders", "bare_legs"
-    );
-
-    private static boolean looksLikeClothing(String tag) {
-        if (tag.startsWith("hair_") && (tag.contains("ornament") || tag.contains("pin")
-            || tag.contains("clip") || tag.contains("band") || tag.contains("bow") || tag.contains("ribbon")
-            || tag.contains("flower") || tag.contains("tie") || tag.contains("bun"))) {
-            return true;
-        }
-        for (String w : new String[]{"dress", "shirt", "skirt", "shorts", "pants", "trousers", "sleeve",
-            "collar", "jacket", "coat", "uniform", "boots", "shoes", "socks", "stockings", "pantyhose",
-            "thighhighs", "hat", "cap", "ribbon", "gloves", "cape", "cloak", "apron", "necktie",
-            "scarf", "glasses", "choker", "belt", "armor", "swimsuit", "bikini", "underwear",
-            "panties", "lingerie", "robe", "cardigan", "sweater", "hoodie", "blouse", "vest",
-            "gown", "outfit", "clothes", "jewelry", "earrings", "bracelet", "necklace",
-            "hair_ornament", "hairpin", "hairclip", "hairband", "headband", "headphones", "goggles",
-            "mask", "bandages", "eyepatch", "kimono", "yukata", "hakama", "bodysuit", "leotard",
-            "tunic", "veil", "suspenders", "brooch", "pendant", "piercing", "sandals", "heels",
-            "loafers", "sneakers", "tabi", "boots", "capelet"}) {
-            if (tag.equals(w) || tag.contains("_" + w) || tag.contains(w + "_") || tag.contains(w)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean looksLikeAppearance(String tag) {
-        for (String w : new String[]{"hair", "bangs", "sidelocks", "ahoge", "twintails", "ponytail",
-            "braid", "hime_cut", "bob_cut", "pupils", "eyes", "eyelash", "eyebrow", "eyeshadow",
-            "ears", "skin", "tail", "wings", "horns", "fangs", "claws", "nails", "freckles",
-            "heterochromia", "elf", "eyepatch"}) {
-            if (w.equals("eyepatch")) {
-                continue;
-            }
-            if (tag.equals(w) || tag.contains(w)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private Map<String, Object> classifyWithLlm(String tag, String displayName, String workInput,
@@ -417,7 +362,7 @@ public final class LocalCharacterCollector {
         }
         Map<String, Object> m = Json.asObject(Json.parse(json));
         String tag = LocalCharacterStore.normalizeTag(Json.string(m, "tag", ""));
-        return TAG_PATTERN.matcher(tag).matches() ? tag : "";
+        return CharacterTagRules.isWellFormed(tag) ? tag : "";
     }
 
     private String chat(String systemPrompt, String userPrompt) throws IOException, InterruptedException {
@@ -501,8 +446,8 @@ public final class LocalCharacterCollector {
         LinkedHashSet<String> out = new LinkedHashSet<>();
         for (String raw : proposed) {
             String t = LocalCharacterStore.normalizeTag(raw);
-            if (t.isEmpty() || !counts.containsKey(t) || SafetyGuard.check(t).isBlocked()
-                || EXCLUDED_GENERAL.contains(t) || isSubjectWord(t)) {
+            if (t.isEmpty() || !counts.containsKey(t) || CharacterTagRules.isDisallowed(t)
+                || CharacterTagRules.isSubjectWord(t)) {
                 continue;
             }
             out.add(t);
