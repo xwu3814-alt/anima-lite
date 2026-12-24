@@ -18,7 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 角色卡仓库：加载「Anima 角色库角色库快照」+ 旧的 data/cards/*.json 自定义卡。
+ * 角色卡仓库：加载「Anima 角色库快照」+ 旧的 data/cards/*.json 自定义卡。
  *
  * 2026-12 起的数据来源有两层：
  *   1. data/library/characters.json —— 从 Anima character-db 导出的 base 形态快照（只读）；
@@ -59,7 +59,7 @@ public class CharacterRepository {
         if (Files.isRegularFile(libraryFile)) {
             loadLibrary(libraryFile);
         } else {
-            Log.warn("没有找到角色库角色库快照：%s", libraryFile);
+            Log.warn("没有找到角色库快照：%s", libraryFile);
             Log.warn("请先运行 tools/sync_anima_library.js（或 sync_library.bat）导出；现在只能用自定义卡。");
         }
         loadFolder(root.resolve("data").resolve("cards"));
