@@ -30,11 +30,7 @@ public final class GuiApp {
                               ImageBackend backend, String animaUrl, Path animaRoot,
                               LocalModelCatalog catalog, WorkflowGraph graph) {
         SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception e) {
-                Log.warn("系统外观加载失败，使用默认外观：%s", e.getMessage());
-            }
+            Theme.install();
             MainFrame frame = new MainFrame(root, cards, composer, queue, history, backend,
                 animaUrl, animaRoot, catalog, graph);
             frame.setVisible(true);

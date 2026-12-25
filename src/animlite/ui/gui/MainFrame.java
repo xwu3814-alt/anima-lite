@@ -25,6 +25,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Desktop;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -42,6 +43,8 @@ import java.util.List;
 import java.util.UUID;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.ImageIcon;
@@ -57,6 +60,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JSplitPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
@@ -64,6 +68,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
+import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
@@ -86,6 +91,11 @@ public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
+    static {
+        // 外观必须在任何 Swing 组件创建前装好；重复调用是幂等的。
+        Theme.install();
+    }
+
     private final Path root;
     private final CharacterRepository cards;
     private final PromptComposer composer;
@@ -96,7 +106,7 @@ public class MainFrame extends JFrame {
     private final Path animaRoot;
     /** 提示词润色（LLM）；配置从 data/settings.json / 环境变量读取。 */
     private final PromptPolishService polishService;
-    private final JButton polishButton = new JButton("润色…");
+    private final JButton polishButton = Theme.button("润色…", Theme.Kind.GHOST);
     /** 本地模型扫描（data/settings.json → comfyRoot），20 秒自动检测变化。 */
     private final LocalModelCatalog modelCatalog;
     private final ModelRefreshService modelRefresh;
@@ -112,8 +122,8 @@ public class MainFrame extends JFrame {
 
     private final JLabel titleLabel = new JLabel("未选择角色");
     private final JLabel metaLabel = new JLabel(" ");
-    private final JTextArea tagArea = new JTextArea(7, 30);
-    private final JTextArea previewArea = new JTextArea(6, 30);
+    private final JTextArea tagArea = new JTextArea(5, 30);
+    private final JTextArea previewArea = new JTextArea(4, 30);
     private final JTextField extraTagsField = new JTextField();
     private final JTextField negativeTagsField = new JTextField();
     private final PromptLibraryService promptLibrary;
@@ -135,6 +145,8 @@ public class MainFrame extends JFrame {
     private long statusMessageUntil;
     /** 已经提示过终态的任务（taskId:状态），避免定时器每 400ms 重复提示。 */
     private final java.util.Set<String> notifiedTerminal = new java.util.HashSet<>();
+    /** 左侧「角色库」标题旁的数量胶囊。 */
+    private final JLabel cardCountLabel = Theme.pill("0", Theme.ACCENT_SOFT, Theme.ACCENT);
 
     /** 整数参数框：编辑器格式用 "0"，默认格式会带千分位，显示成 1,024。 */
     private static JSpinner intSpinner(int value, int min, int max, int step) {
@@ -252,7 +264,10 @@ public class MainFrame extends JFrame {
         }
         installPreviewListeners();
         installTimer();
-        setSize(1220, 820);
+        setBackground(Theme.BG);
+        getContentPane().setBackground(Theme.BG);
+        setSize(1240, 860);
+        setMinimumSize(new Dimension(1080, 720));
         setLocationRelativeTo(null);
     }
 
@@ -260,6 +275,9 @@ public class MainFrame extends JFrame {
 
     private JMenuBar buildMenu() {
         JMenuBar bar = new JMenuBar();
+        bar.setOpaque(true);
+        bar.setBackground(Color.WHITE);
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
 
         JMenu dataMenu = new JMenu("数据");
         JMenuItem reload = new JMenuItem("重新加载角色库");
@@ -377,15 +395,23 @@ public class MainFrame extends JFrame {
         return bar;
     }
 
-    private JSplitPane buildContent() {
+    private JPanel buildContent() {
         cardTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        cardTable.setRowHeight(24);
+        Theme.table(cardTable);
+        int[] cardWidths = {84, 72, 64, 44, 52, 40};
+        for (int i = 0; i < cardWidths.length; i++) {
+            cardTable.getColumnModel().getColumn(i).setPreferredWidth(cardWidths[i]);
+        }
         cardTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 onCardSelected(cardTable.getSelectedRow());
             }
         });
 
+        filterField.setFont(Theme.font(Font.PLAIN, 12f));
+        filterField.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(Theme.BORDER), new EmptyBorder(7, 10, 7, 10)));
+        filterField.setPreferredSize(new Dimension(0, 34));
         filterField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -403,52 +429,78 @@ public class MainFrame extends JFrame {
             }
         });
 
-        JPanel left = new JPanel(new BorderLayout(0, 6));
-        left.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 4));
-        JPanel filterPanel = new JPanel(new BorderLayout());
-        filterPanel.add(new JLabel("角色库  "), BorderLayout.WEST);
+        JPanel leftContent = new JPanel(new BorderLayout(0, 8));
+        leftContent.setOpaque(false);
+        JPanel filterPanel = new JPanel(new BorderLayout(8, 0));
+        filterPanel.setOpaque(false);
         filterPanel.add(filterField, BorderLayout.CENTER);
-        left.add(filterPanel, BorderLayout.NORTH);
-        left.add(new JScrollPane(cardTable), BorderLayout.CENTER);
-        left.setMinimumSize(new Dimension(400, 0));
+        filterPanel.add(cardCountLabel, BorderLayout.EAST);
+        leftContent.add(filterPanel, BorderLayout.NORTH);
+        leftContent.add(Theme.scroll(cardTable), BorderLayout.CENTER);
+
+        JPanel left = Theme.card("角色库", leftContent);
+        left.setMinimumSize(new Dimension(360, 0));
 
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, buildDetailPanel());
-        split.setResizeWeight(0.40);
-        split.setDividerLocation(480);
-        return split;
+        split.setResizeWeight(0.38);
+        split.setDividerLocation(430);
+        split.setDividerSize(10);
+        split.setBorder(BorderFactory.createEmptyBorder());
+        split.setOpaque(true);
+        split.setContinuousLayout(true);
+        split.setBackground(Theme.BG);
+
+        JPanel body = new JPanel(new BorderLayout(0, 10));
+        body.setOpaque(true);
+        body.setBackground(Theme.BG);
+        body.setBorder(new EmptyBorder(12, 14, 12, 14));
+        body.add(split, BorderLayout.CENTER);
+        body.add(buildStatusBar(), BorderLayout.SOUTH);
+        return body;
+    }
+
+    /** 底部状态条：后端 / 队列计数 / 提示，整窗宽。 */
+    private JPanel buildStatusBar() {
+        JPanel statusBar = new JPanel(new BorderLayout());
+        statusBar.setBackground(Theme.NAVY_SOFT);
+        statusBar.setBorder(new EmptyBorder(5, 14, 5, 14));
+        statusLabel.setForeground(new Color(0xE2E8F0));
+        statusLabel.setFont(Theme.font(Font.PLAIN, 11.5f));
+        statusBar.add(statusLabel, BorderLayout.CENTER);
+        return statusBar;
     }
 
     private JPanel buildDetailPanel() {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(4, 4, 4, 4);
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.gridx = 0;
-        c.gridy = 0;
-        c.weightx = 1;
-        c.gridwidth = 1;
+        JPanel panel = new JPanel(new BorderLayout(0, 8));
+        panel.setOpaque(true);
+        panel.setBackground(Theme.BG);
+        panel.setBorder(new EmptyBorder(10, 16, 10, 16));
+        JPanel stack = Theme.column();
 
-        titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 18f));
-        panel.add(titleLabel, c);
+        JPanel head = new JPanel(new BorderLayout(0, 2));
+        head.setOpaque(false);
+        titleLabel.setFont(Theme.font(Font.BOLD, 21f));
+        titleLabel.setForeground(Theme.NAVY);
+        metaLabel.setFont(Theme.font(Font.PLAIN, 11.5f));
+        metaLabel.setForeground(Theme.MUTED);
+        head.add(titleLabel, BorderLayout.NORTH);
+        head.add(metaLabel, BorderLayout.CENTER);
+        panel.add(head, BorderLayout.NORTH);
 
-        c.gridy++;
-        metaLabel.setForeground(new Color(0x555555));
-        panel.add(metaLabel, c);
-
-        c.gridy++;
-        c.fill = GridBagConstraints.BOTH;
-        c.weighty = 0.30;
         tagArea.setEditable(false);
         tagArea.setLineWrap(true);
         tagArea.setWrapStyleWord(true);
-        tagArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        JPanel refcardRow = new JPanel(new BorderLayout(6, 0));
-        refcardRow.add(new JScrollPane(tagArea), BorderLayout.CENTER);
-        cardPreviewLabel.setPreferredSize(new Dimension(132, 192));
-        cardPreviewLabel.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
-        cardPreviewLabel.setForeground(new Color(0x888888));
-        cardPreviewLabel.setBorder(BorderFactory.createLineBorder(new Color(0xDDDDDD)));
+        tagArea.setFont(Theme.font(Font.PLAIN, 12f));
+        tagArea.setBackground(Color.WHITE);
+        tagArea.setBorder(new EmptyBorder(2, 2, 2, 2));
+
+        cardPreviewLabel.setPreferredSize(new Dimension(92, 130));
+        cardPreviewLabel.setFont(Theme.font(Font.PLAIN, 11f));
+        cardPreviewLabel.setForeground(Theme.FAINT);
+        cardPreviewLabel.setOpaque(true);
+        cardPreviewLabel.setBackground(new Color(0xF8FAFC));
+        cardPreviewLabel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(Theme.BORDER), new EmptyBorder(7, 7, 7, 7)));
         cardPreviewLabel.setToolTipText("角色标准预览（点击看大图）");
         cardPreviewLabel.addMouseListener(new MouseAdapter() {
             @Override
@@ -458,100 +510,60 @@ public class MainFrame extends JFrame {
                 }
             }
         });
-        refcardRow.add(cardPreviewLabel, BorderLayout.EAST);
-        panel.add(refcardRow, c);
 
-        c.gridy++;
-        c.weighty = 0;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(buildParamsPanel(), c);
+        JPanel refcardContent = new JPanel(new BorderLayout(10, 0));
+        refcardContent.setOpaque(false);
+        refcardContent.add(Theme.scroll(tagArea), BorderLayout.CENTER);
+        JPanel previewWrap = new JPanel(new BorderLayout());
+        previewWrap.setOpaque(false);
+        previewWrap.add(cardPreviewLabel, BorderLayout.NORTH);
+        refcardContent.add(previewWrap, BorderLayout.EAST);
 
-        c.gridy++;
-        JPanel backendPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints bp = new GridBagConstraints();
-        bp.insets = new Insets(2, 4, 2, 4);
-        bp.anchor = GridBagConstraints.WEST;
-        bp.gridy = 0;
-        bp.gridx = 0;
-        backendPanel.add(new JLabel("工作流"), bp);
-        bp.gridx = 1;
-        bp.weightx = 0.35;
-        bp.fill = GridBagConstraints.HORIZONTAL;
-        backendPanel.add(workflowBox, bp);
-        bp.gridx = 2;
-        bp.weightx = 0;
-        bp.fill = GridBagConstraints.NONE;
-        backendPanel.add(new JLabel("底模"), bp);
-        bp.gridx = 3;
-        bp.weightx = 0.65;
-        bp.fill = GridBagConstraints.HORIZONTAL;
-        backendPanel.add(modelBox, bp);
-        panel.add(backendPanel, c);
+        stack.add(Theme.card("角色卡 · 触发词与外观标签", refcardContent));
+        stack.add(Box.createVerticalStrut(6));
+        stack.add(Theme.card("生成参数 · 工作流 · 底模 · 创作词", buildSetupPanel()));
 
-        c.gridy++;
-        JPanel modePanel = new JPanel(new BorderLayout(6, 0));
-        modePanel.add(new JLabel("出图模式"), BorderLayout.WEST);
-        modeLabel.setFont(modeLabel.getFont().deriveFont(Font.BOLD));
-        modeLabel.setForeground(new Color(0x2F4A6B));
-        modePanel.add(modeLabel, BorderLayout.CENTER);
-        JButton img2imgButton = new JButton("图生图设置…");
-        img2imgButton.setToolTipText("选底图 + 手选 denoise；底图会复制到 ComfyUI/input 并启用 img2img 节点");
-        img2imgButton.addActionListener(e -> openImg2ImgDialog());
-        modePanel.add(img2imgButton, BorderLayout.EAST);
-        panel.add(modePanel, c);
-
-        c.gridy++;
-        JPanel extraPanel = new JPanel(new BorderLayout(6, 0));
-        extraPanel.add(new JLabel("创作词"), BorderLayout.WEST);
-        extraTagsField.setToolTipText("创作层：动作 / 表情 / 构图 / 光照 / 场景等；英文逗号分隔，也可先写中文草稿再点「润色…」。不改角色身份");
-        extraPanel.add(extraTagsField, BorderLayout.CENTER);
-        polishButton.setToolTipText("调用 LLM 把中文/英文草稿润色成英文标签建议（只改创作词，不自动提交）");
-        polishButton.addActionListener(e -> openPolishDialog());
-        extraPanel.add(polishButton, BorderLayout.EAST);
-        panel.add(extraPanel, c);
-
-        c.gridy++;
-        JPanel negativePanel = new JPanel(new BorderLayout(6, 0));
-        negativePanel.add(new JLabel("补充负面词"), BorderLayout.WEST);
-        negativeTagsField.setToolTipText("可选：追加到负面提示词的标签（可来自提示词库「加入负面」），英文逗号分隔");
-        negativePanel.add(negativeTagsField, BorderLayout.CENTER);
-        panel.add(negativePanel, c);
-
-        c.gridy++;
-        c.weighty = 0.30;
-        c.fill = GridBagConstraints.BOTH;
         previewArea.setEditable(false);
         previewArea.setLineWrap(true);
         previewArea.setWrapStyleWord(true);
-        previewArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        JScrollPane previewScroll = new JScrollPane(previewArea);
-        previewScroll.setBorder(BorderFactory.createTitledBorder("提示词预览（正 / 负 / 参数 / 编排提示）"));
-        panel.add(previewScroll, c);
+        previewArea.setFont(Theme.font(Font.PLAIN, 11.5f));
+        previewArea.setBackground(Color.WHITE);
+        previewArea.setBorder(new EmptyBorder(2, 2, 2, 2));
 
-        c.gridy++;
-        c.weighty = 0;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        JButton previewButton = new JButton("刷新预览");
-        previewButton.addActionListener(e -> updatePreview());
-        JButton submitButton = new JButton("提交任务");
-        submitButton.addActionListener(e -> submitTask());
-        JButton collectButton = new JButton("采集新角色…");
+        JScrollPane stackScroll = new JScrollPane(stack);
+        stackScroll.setBorder(BorderFactory.createEmptyBorder());
+        stackScroll.getViewport().setBackground(Theme.BG);
+        stackScroll.setOpaque(false);
+        stackScroll.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        stackScroll.getVerticalScrollBar().setUnitIncrement(18);
+        panel.add(stackScroll, BorderLayout.CENTER);
+
+        JPanel south = new JPanel(new BorderLayout(0, 8));
+        south.setOpaque(false);
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        buttons.setOpaque(false);
+        JButton collectButton = Theme.button("采集新角色…", Theme.Kind.SECONDARY);
         collectButton.setToolTipText("查 Danbooru 自动整理，保存到本地角色库（不需要 Anima 后端）");
         collectButton.addActionListener(e -> openLocalCollectDialog());
-        JButton openOutButton = new JButton("打开输出目录");
+        JButton previewButton = Theme.button("刷新预览", Theme.Kind.SECONDARY);
+        previewButton.addActionListener(e -> updatePreview());
+        JButton openOutButton = Theme.button("打开输出目录", Theme.Kind.SECONDARY);
         openOutButton.setToolTipText("在系统文件管理器里打开本项目的 out/ 目录");
         openOutButton.addActionListener(e -> openOutputDir());
-        JPanel buttons = new JPanel();
-        buttons.add(previewButton);
-        buttons.add(submitButton);
+        JButton submitButton = Theme.button("提交任务", Theme.Kind.PRIMARY);
+        submitButton.addActionListener(e -> submitTask());
         buttons.add(collectButton);
+        buttons.add(previewButton);
         buttons.add(openOutButton);
-        panel.add(buttons, c);
+        buttons.add(submitButton);
+        south.add(buttons, BorderLayout.NORTH);
 
-        c.gridy++;
-        c.weighty = 0.25;
-        c.fill = GridBagConstraints.BOTH;
-        taskTable.setRowHeight(22);
+        Theme.table(taskTable);
+        taskTable.setRowHeight(26);
+        int[] taskWidths = {58, 110, 140, 56, 44, 58, 210};
+        for (int i = 0; i < taskWidths.length; i++) {
+            taskTable.getColumnModel().getColumn(i).setPreferredWidth(taskWidths[i]);
+        }
         taskTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -560,15 +572,16 @@ public class MainFrame extends JFrame {
                 }
             }
         });
-        JScrollPane taskScroll = new JScrollPane(taskTable);
-        taskScroll.setBorder(BorderFactory.createTitledBorder("任务队列"));
-        panel.add(taskScroll, c);
 
-        c.gridy++;
-        c.weighty = 0;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        statusLabel.setBorder(BorderFactory.createEmptyBorder(6, 2, 0, 2));
-        panel.add(statusLabel, c);
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.setFont(Theme.font(Font.BOLD, 11.5f));
+        tabs.setBackground(Color.WHITE);
+        tabs.addTab("任务队列", Theme.scroll(taskTable));
+        tabs.addTab("提示词预览", Theme.scroll(previewArea));
+        JPanel bottom = Theme.card(null, tabs);
+        bottom.setPreferredSize(new Dimension(0, 126));
+        south.add(bottom, BorderLayout.CENTER);
+        panel.add(south, BorderLayout.SOUTH);
 
         workflowBox.addActionListener(e -> {
             if (!populatingOptions && workflowBox.getSelectedItem() != null) {
@@ -585,32 +598,92 @@ public class MainFrame extends JFrame {
         return panel;
     }
 
+    /** 工作流 / 底模 / 出图模式 / 创作词 / 补充负面词：压成一张卡片，减少纵向碎片。 */
+    private JPanel buildSetupPanel() {
+        JPanel content = new JPanel();
+        content.setOpaque(false);
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+
+        content.add(buildParamsPanel());
+        content.add(Box.createVerticalStrut(6));
+
+        JPanel backendRow = new JPanel(new BorderLayout(8, 0));
+        backendRow.setOpaque(false);
+        JPanel backendLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        backendLeft.setOpaque(false);
+        backendLeft.add(Theme.muted("工作流"));
+        workflowBox.setPreferredSize(new Dimension(150, 28));
+        backendLeft.add(workflowBox);
+        backendLeft.add(Theme.muted("底模"));
+        modelBox.setPreferredSize(new Dimension(200, 28));
+        backendLeft.add(modelBox);
+        backendLeft.add(Theme.muted("出图模式"));
+        modeLabel.setFont(Theme.font(Font.BOLD, 12f));
+        modeLabel.setForeground(Theme.ACCENT);
+        backendLeft.add(modeLabel);
+        backendRow.add(backendLeft, BorderLayout.WEST);
+        JButton img2imgButton = Theme.button("图生图…", Theme.Kind.GHOST);
+        img2imgButton.setToolTipText("选底图 + 手选 denoise；底图会复制到 ComfyUI/input 并启用 img2img 节点");
+        img2imgButton.addActionListener(e -> openImg2ImgDialog());
+        backendRow.add(img2imgButton, BorderLayout.EAST);
+
+        JPanel extraRow = new JPanel(new BorderLayout(8, 0));
+        extraRow.setOpaque(false);
+        extraRow.add(Theme.muted("创作词"), BorderLayout.WEST);
+        extraTagsField.setToolTipText("创作层：动作 / 表情 / 构图 / 光照 / 场景等；英文逗号分隔，也可先写中文草稿再点「润色…」。不改角色身份");
+        styleField(extraTagsField);
+        extraRow.add(extraTagsField, BorderLayout.CENTER);
+        polishButton.setToolTipText("调用 LLM 把中文/英文草稿润色成英文标签建议（只改创作词，不自动提交）");
+        extraRow.add(polishButton, BorderLayout.EAST);
+
+        JPanel negativeRow = new JPanel(new BorderLayout(8, 0));
+        negativeRow.setOpaque(false);
+        negativeRow.add(Theme.muted("补充负面词"), BorderLayout.WEST);
+        negativeTagsField.setToolTipText("可选：追加到负面提示词的标签（可来自提示词库「加入负面」），英文逗号分隔");
+        styleField(negativeTagsField);
+        negativeRow.add(negativeTagsField, BorderLayout.CENTER);
+
+        content.add(backendRow);
+        content.add(Box.createVerticalStrut(5));
+        content.add(extraRow);
+        content.add(Box.createVerticalStrut(6));
+        content.add(negativeRow);
+        return content;
+    }
+
+    /** 输入框统一成细描边 + 内边距，和卡片风格一致。 */
+    private static void styleField(JTextField field) {
+        field.setFont(Theme.font(Font.PLAIN, 12f));
+        field.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(Theme.BORDER), new EmptyBorder(5, 8, 5, 8)));
+    }
+
     private JPanel buildParamsPanel() {
         JPanel params = new JPanel(new GridBagLayout());
-        params.setBorder(BorderFactory.createTitledBorder("参数"));
+        params.setOpaque(false);
         GridBagConstraints p = new GridBagConstraints();
-        p.insets = new Insets(2, 4, 2, 4);
+        p.insets = new Insets(0, 0, 0, 10);
         p.anchor = GridBagConstraints.WEST;
         p.gridy = 0;
         p.gridx = 0;
-        params.add(new JLabel("宽"), p);
+        params.add(Theme.muted("宽"), p);
         p.gridx = 1;
         params.add(widthSpinner, p);
         p.gridx = 2;
-        params.add(new JLabel("高"), p);
+        params.add(Theme.muted("高"), p);
         p.gridx = 3;
         params.add(heightSpinner, p);
         p.gridx = 4;
-        params.add(new JLabel("步数"), p);
+        params.add(Theme.muted("步数"), p);
         p.gridx = 5;
         params.add(stepsSpinner, p);
         p.gridx = 6;
-        params.add(new JLabel("CFG"), p);
+        params.add(Theme.muted("CFG"), p);
         p.gridx = 7;
         cfgSpinner.setPreferredSize(new Dimension(80, 24));
         params.add(cfgSpinner, p);
         p.gridx = 8;
-        params.add(new JLabel("种子"), p);
+        params.add(Theme.muted("种子"), p);
         p.gridx = 9;
         seedField.setPreferredSize(new Dimension(110, 24));
         params.add(seedField, p);
@@ -654,6 +727,7 @@ public class MainFrame extends JFrame {
 
     private void refreshCards() {
         cardModel.setCards(cards.all());
+        cardCountLabel.setText(String.valueOf(cards.size()));
         setTitle("AnimaLite — 角色库 " + cards.size() + " 张 · " + backend.name());
     }
 
