@@ -171,6 +171,10 @@ public class PromptPolishDialog extends JDialog {
         }
     }
 
+    /**
+     * 开始润色：SwingWorker.doInBackground 调 PromptPolishService（网络，不在 EDT），
+     * done() 回到 EDT 再把结果交给 showResult。期间禁用按钮、清空上次结果。
+     */
     private void startPolish() {
         if (busy) {
             return;
@@ -213,6 +217,10 @@ public class PromptPolishDialog extends JDialog {
         worker.execute();
     }
 
+    /**
+     * 展示一次润色结果：成功 → 建议文本 + 模型说明 + 新增/移除标签 diff + 启用「采用」；
+     * 被拦截 / 失败 → 只显示原因，不启用「采用」。
+     */
     private void showResult(PolishResult result) {
         current = result;
         if (result == null) {
@@ -260,6 +268,7 @@ public class PromptPolishDialog extends JDialog {
         }
     }
 
+    /** 只有用户点「采用建议并返回」才把建议交给主窗口写回「创作词」；只写文本框，不提交。 */
     private void acceptSuggestion() {
         if (current == null || !current.isSuccess()) {
             return;

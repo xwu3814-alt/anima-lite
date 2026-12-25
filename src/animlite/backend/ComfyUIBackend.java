@@ -176,6 +176,7 @@ public class ComfyUIBackend implements ImageBackend {
         return "ComfyUI(" + baseUrl + " · " + model + ")";
     }
 
+    /** 探测 /system_stats：3 秒超时；任何失败都当作“不可用”，由 Main 决定回退 Mock。 */
     @Override
     public boolean isAvailable() {
         try {
@@ -197,6 +198,10 @@ public class ComfyUIBackend implements ImageBackend {
         return WorkflowCompiler.toJson(compileRequest(request));
     }
 
+    /**
+     * 提交一次生成：compileRequest 把请求编译成 ComfyUI API JSON → POST /prompt →
+     * 返回 prompt_id 作为后续 poll 的句柄。失败会先刷新一次本地模型目录再抛中文原因。
+     */
     @Override
     public String submit(GenerationRequest request) throws BackendException {
         Map<String, Object> api = compileRequest(request);
@@ -296,6 +301,11 @@ public class ComfyUIBackend implements ImageBackend {
 
     // ---------------------------------------------------------------- 轮询与下载
 
+    /**
+     * 查询一次任务：GET /history/{id}。
+     * 还没有这个 id → pending；status_str=error → failed；outputs 里有图 → 下载并 success，
+     * 否则 running。优先取 type=output 的图（SaveImage），没有时接受 temp 预览图。
+     */
     @Override
     public TaskResult poll(String handle) throws BackendException {
         HttpResponse<String> response = get(baseUrl + "/history/" + handle);
@@ -345,6 +355,7 @@ public class ComfyUIBackend implements ImageBackend {
         return TaskResult.running();
     }
 
+    /** 从 /view 下载产物到 out/<filename>；返回绝对路径。 */
     private String download(String filename, String subfolder, String type) throws BackendException {
         String url = baseUrl + "/view?filename=" + encode(filename)
             + "&subfolder=" + encode(subfolder) + "&type=" + encode(type);

@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * 角色卡（refcard 的数据源）：作品 / 角色名 / 形态 + 正向标签 + 负向标签 + 默认参数 + 可选 LoRA。
  *
- * 2026-12 起额外承接从 Anima 角色库快照导出的字段：
+ * 2026-12 起额外承接角色库快照的字段：
  *   nameEn / workName / trigger / subject / tagsByCategory / looks / source / status
  * 旧的 data/cards/*.json 自定义卡仍然兼容（这些字段为空时 toPromptBlock 走原来的 character+morph 分支）。
  */
@@ -22,7 +22,7 @@ public class CharacterCard extends Artifact {
     private final List<LoraSpec> loras = new ArrayList<>();
     private final GenParams defaults = new GenParams();
 
-    // ── Anima 角色库快照字段（自定义卡可缺省）─────────────────────────────
+    // ── 角色库快照字段（自定义卡可缺省）─────────────────────────────────
     private String nameEn = "";
     private String workName = "";
     private String trigger = "";
@@ -172,7 +172,7 @@ public class CharacterCard extends Artifact {
 
     /**
      * 正提示词的身份块：
-     *   - 有 trigger（Anima 角色）= trigger 各段 + 全部标签（LinkedHashSet 去重）
+     *   - 有 trigger（快照角色）= trigger 各段 + 全部标签（LinkedHashSet 去重）
      *   - 没有 trigger（旧自定义卡）= 原来的 character + morph + tags 逻辑
      * 场景 / 补充词由 PromptComposer 负责拼接。
      */

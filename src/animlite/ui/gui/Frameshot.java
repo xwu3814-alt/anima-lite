@@ -56,7 +56,7 @@ public final class Frameshot {
                 // 拿不到系统外观就用默认外观，不影响截图
             }
             MainFrame frame = new MainFrame(root, cards, composer, queue, history, backend,
-                "http://127.0.0.1:8000", java.nio.file.Paths.get("D:/AI/Anima"), catalog, graph);
+                catalog, graph);
             frame.setSize(width, height);
             frame.setLocation(-4000, -4000);
             frame.setVisible(true);

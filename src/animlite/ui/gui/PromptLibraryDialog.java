@@ -206,6 +206,7 @@ public final class PromptLibraryDialog extends JDialog {
         closeButton.addActionListener(e -> dispose());
     }
 
+    /** 按当前搜索词 / 分类 / 只看收藏重新查询；尽量保持 keepTag 那一行被选中。 */
     private void reload(String keepTag) {
         if (keepTag == null) {
             keepTag = selectedTag();
@@ -294,6 +295,10 @@ public final class PromptLibraryDialog extends JDialog {
         detailArea.setCaretPosition(0);
     }
 
+    /**
+     * 「加入正面 / 加入负面」：把选中词的 tag 交给主窗口的回调，只追加到「创作词 / 补充负面词」
+     * 输入框，不提交任务，也不改角色身份。
+     */
     private void addSelected(boolean positive) {
         PromptTerm term = selectedTerm();
         if (term == null) {
@@ -308,6 +313,7 @@ public final class PromptLibraryDialog extends JDialog {
         }
     }
 
+    /** 打开词条编辑对话框（新增），成功后重新查询并选中新词。 */
     private void addTerm() {
         PromptTerm saved = PromptTermEditor.open(this, service, null);
         if (saved != null) {
@@ -316,6 +322,7 @@ public final class PromptLibraryDialog extends JDialog {
         }
     }
 
+    /** 编辑选中的词条；PromptTermEditor 负责表单校验，保存由 PromptLibraryService 完成。 */
     private void editSelected() {
         PromptTerm term = selectedTerm();
         if (term == null) {
@@ -328,6 +335,7 @@ public final class PromptLibraryDialog extends JDialog {
         }
     }
 
+    /** 删除前确认（服务会自动备份，可撤销）；只删词库记录，不改已经写进输入框的文本。 */
     private void deleteSelected() {
         PromptTerm term = selectedTerm();
         if (term == null) {
@@ -363,6 +371,7 @@ public final class PromptLibraryDialog extends JDialog {
         }
     }
 
+    /** 用 library.json.bak 覆盖当前词库（服务里会再做一次校验 / 写盘）。 */
     private void restoreBackup() {
         int answer = JOptionPane.showConfirmDialog(this,
             "用上一次保存前的备份 library.json.bak 覆盖当前词库？当前未备份的改动会丢失。",

@@ -19,8 +19,8 @@ import java.util.Map;
 /**
  * Java 本地采集角色的存储。
  *
- * 不碰 Anima 导出的 data/library/characters.json；写入 data/cards/local_*.json，
- * 和旧的自定义卡共用同一套 CharacterRepository 加载逻辑。写完后由界面重载仓库即可出现。
+ * 不碰随项目提供的 data/library/characters.json；写入 data/cards/local_*.json，
+ * 和历史自定义卡共用同一套 CharacterRepository 加载逻辑。写完后由界面重载仓库即可出现。
  */
 public final class LocalCharacterStore {
 
@@ -81,6 +81,10 @@ public final class LocalCharacterStore {
 
     /**
      * 保存一份本地角色草稿。
+     *
+     * 步骤：① 校验显示名 → ② 算 local ID 并找同 ID 的旧文件 → ③ 未允许覆盖则报错 →
+     * ④ 补默认值（英文名 / 触发词 / 作品）→ ⑤ 组装与 CharacterRepository 兼容的 JSON →
+     * ⑥ 写 .tmp 后原子替换。JSON 的 source 固定为 "local"。
      *
      * @param overwrite true 时覆盖已有的同 ID 本地卡；false 时若已存在则抛 IOException
      * @return 写入的角色卡 JSON 文件
@@ -171,6 +175,7 @@ public final class LocalCharacterStore {
             root.put("notes", draft.notes().trim());
         }
 
+        // 先写同目录 .tmp，再一步替换；Windows 不支持原子移动时退化成普通替换（仍不会写一半）。
         String text = pretty(root) + "\n";
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
         Files.writeString(tmp, text, StandardCharsets.UTF_8);
@@ -204,6 +209,7 @@ public final class LocalCharacterStore {
         return null;
     }
 
+    /** 规范化 + 去重（保序）标签列表；null 当空列表。 */
     private static List<String> cleanList(List<String> values) {
         LinkedHashSet<String> out = new LinkedHashSet<>();
         if (values != null) {

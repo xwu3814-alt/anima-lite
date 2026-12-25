@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
  * <pre>
  *   &lt;root&gt;/data/prompt_library/library.json     唯一的本地工作文件（用户可改）
  *   &lt;root&gt;/data/prompt_library/library.json.bak 每次保存前的自动备份
- *   &lt;root&gt;/data/prompt_library/seed.json        内置种子（由 tools/sync_prompt_library.js 生成）
+ *   &lt;root&gt;/data/prompt_library/seed.json        随项目提供的内置种子
  * </pre>
  *
  * 加载规则：library.json 缺失 → 从 seed.json 初始化；损坏 → 先试 .bak，再不行从 seed 重建。
@@ -51,7 +51,7 @@ public class PromptLibraryService {
     private static final String BACKUP_NAME = "library.json.bak";
     private static final String SEED_NAME = "seed.json";
 
-    /** 与 tools/sync_prompt_library.js 的 normalizeTag / isValidTag 保持一致。 */
+    /** 标签格式：小写英文 / 数字，可带一个括号后缀；seed.json 里的 tag 都满足这个格式。 */
     private static final Pattern TAG_PATTERN =
             Pattern.compile("[a-z0-9][a-z0-9_-]*(?:\\([a-z0-9_-]+\\))?");
     private static final Set<String> VALID_SOURCES = Set.of("builtin", "user", "wiki");

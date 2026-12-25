@@ -49,6 +49,15 @@ public final class CharacterTagValidator {
         }
     }
 
+    /**
+     * 检查一份草稿并返回规范化后的标签 + 所有提示。
+     *
+     * 步骤：
+     *   1. 主体 / 负面词 / 外观 / 服装 逐个 canonical()：规范写法、给中文→英文建议、拦错误；
+     *   2. assign()：依据词库分类 + 词形规则，判断外观 / 服装是否放错，给移动建议；
+     *   3. 对最终列表查本地词库是否收录（只看 appearance / clothing），放进 libraryMissing。
+     * 注意：errors 非空时界面不应该调用 LocalCharacterStore.save。
+     */
     public static Result validate(CharacterDraft draft, PromptLibraryService library) {
         List<String> changes = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
@@ -57,8 +66,8 @@ public final class CharacterTagValidator {
         LinkedHashSet<String> subject = new LinkedHashSet<>();
         for (String raw : LocalCharacterStore.parseTags(draft.subject())) {
             String tag = canonical(raw, "主体标签", library, changes, errors);
-            if (tag != null && subject.add(tag)) {
-                // added
+            if (tag != null) {
+                subject.add(tag);
             }
         }
         LinkedHashSet<String> negative = new LinkedHashSet<>();
@@ -115,6 +124,11 @@ public final class CharacterTagValidator {
             changes, warnings, errors, missing);
     }
 
+    /**
+     * 把一批标签分配到 appearance / clothing。
+     * 默认去 decidedField；如果本地词库给了相反分类，或词形规则只像另一种，就改目标并记一条 changes；
+     * 词库分类既不是外观也不是服装（如 expression）只给 warning（仍留在角色固定词里）。
+     */
     private static void assign(List<String> tags, String decidedField, Map<String, String> assigned,
                                List<String> warnings, List<String> changes, PromptLibraryService library) {
         for (String tag : tags) {
@@ -155,6 +169,11 @@ public final class CharacterTagValidator {
         }
     }
 
+    /**
+     * 规范一个标签：trim / 小写 / 空格转下划线；如果不合格式，先试着用本地词库的
+     * 中文名 / 别名 / tag 给出英文建议（记 changes）；仍不行记 errors 并返回 null。
+     * 还要过 CharacterTagRules.isDisallowed 的统一词表。
+     */
     private static String canonical(String raw, String fieldLabel, PromptLibraryService library,
                                     List<String> changes, List<String> errors) {
         String original = raw == null ? "" : raw.trim();

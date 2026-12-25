@@ -12,7 +12,6 @@ import animlite.model.TaskRecord;
 import animlite.service.AppSettings;
 import animlite.service.CharacterRepository;
 import animlite.service.HistoryStore;
-import animlite.service.LibrarySync;
 import animlite.service.LocalModelCatalog;
 import animlite.service.PolishResult;
 import animlite.service.PromptBundle;
@@ -42,8 +41,9 @@ import java.util.List;
  *   java -cp build animlite.Main --offline       强制离线
  *   java -cp build animlite.Main --selftest      无交互自检
  *   java -cp build animlite.Main --help          打印全部参数
- *   java -cp build animlite.Main --anima=http://127.0.0.1:8000   Anima 采集后端地址
- *   java -cp build animlite.Main --anima-root=D:/AI/Anima         Anima 大项目目录（导出快照用）
+ *
+ * 依赖关系只在 Main 里装配：Main 创建实现类（ComfyUIBackend / MockBackend）并注入
+ * 上层服务（PromptComposer、TaskQueue、MainFrame），其它类只面向接口。
  */
 public final class Main {
 
@@ -74,28 +74,6 @@ public final class Main {
         if (comfyUrl == null || comfyUrl.isBlank()) {
             comfyUrl = appSettings.getComfyUrl();
         }
-        String animaUrl = findArg(argList, "--anima=");
-        if (animaUrl == null || animaUrl.isBlank()) {
-            animaUrl = appSettings.getAnimaUrl();
-        }
-        String animaRootArg = findArg(argList, "--anima-root=");
-        Path animaRoot;
-        if (animaRootArg != null && !animaRootArg.isBlank()) {
-            animaRoot = Paths.get(animaRootArg).toAbsolutePath().normalize();
-        } else {
-            String env = System.getenv("ANIMA_ROOT");
-            animaRoot = (env != null && !env.isBlank()) ? Paths.get(env) : Paths.get("D:/AI/Anima");
-        }
-        if (argList.contains("--sync-library")) {
-            LibrarySync.Result sync = LibrarySync.run(root, animaRoot);
-            System.out.println(sync.getOutput());
-            if (!sync.isOk()) {
-                System.exit(1);
-            }
-            System.out.println("OK: 角色库快照已更新（data/library/characters.json）");
-            return;
-        }
-
         Log.info("项目根目录：%s", root);
 
         // 命令行调一次 LLM 润色后退出（真调 DeepSeek 的冒烟入口；不联网的单元测试见 TestAll）
@@ -137,8 +115,7 @@ public final class Main {
         }
 
         if (gui) {
-            GuiApp.launch(root, cards, composer, queue, history, backend, animaUrl, animaRoot,
-                catalog, workflowGraph);
+            GuiApp.launch(root, cards, composer, queue, history, backend, catalog, workflowGraph);
             return;
         }
 
@@ -192,14 +169,11 @@ public final class Main {
         System.out.println("  --selftest               无交互自检（加载 → 编排 → 排队 → 历史）");
         System.out.println("  --card=<角色 id>         自检使用的角色卡");
         System.out.println("  --root=<目录>            项目根目录（默认当前目录）");
-        System.out.println("  --anima=<URL>            Anima 采集后端（默认 http://127.0.0.1:8000）");
-        System.out.println("  --anima-root=<目录>      Anima 大项目目录（默认 D:\\AI\\Anima，或环境变量 ANIMA_ROOT）");
-        System.out.println("  --sync-library           立即从 Anima 导出角色库快照后退出");
         System.out.println("  --snapshot=<png>         离屏渲染界面截图");
         System.out.println("  --polish=<草稿>          调 LLM 润色一次并打印建议（需配置 llm）");
         System.out.println("  --help                   显示本帮助");
         System.out.println();
-        System.out.println("角色库快照: data/library/characters.json（由 tools/sync_anima_library.js 导出）");
+        System.out.println("角色库快照: data/library/characters.json（随项目提供，运行时不联网、不依赖其它项目）");
         System.out.println("提示: 首次使用请先看 README 或 GUI 的「帮助 → 使用引导」。");
     }
 

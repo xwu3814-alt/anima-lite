@@ -2,7 +2,6 @@
   "_comment": "复制为 data/settings.json 后按本机路径改（该文件已 gitignore，不要提交 key）。comfyRoot 是含 main.py 和 custom_nodes 的 ComfyUI 根目录。",
   "comfyRoot": "D:\\comfyUI\\ComfyUI-aki-v2\\ComfyUI-aki-v2\\ComfyUI",
   "comfyUrl": "http://127.0.0.1:8188",
-  "animaUrl": "http://127.0.0.1:8000",
   "llm": {
     "_comment": "提示词润色。OpenAI 兼容 /chat/completions 接口；url 可直接填完整端点或 base URL。apiKey 填自己的 key，不要提交。",
     "url": "https://api.deepseek.com/chat/completions",

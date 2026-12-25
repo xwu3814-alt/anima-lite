@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 /**
  * Java 端轻量角色采集。
  *
- * 和 Anima 的四源 + Python 后端不同，这条链路只做课程作业够用的部分：
+ * 这条链路只做课程作业够用的部分：
  *   角色名 → Danbooru 的 tags / posts / wiki 公开接口 → 帖子高频标签 + 规则归类
  *   → （配置了 llm 时）让模型进一步整理外观 / 服装
  *   → 返回可编辑的 CharacterDraft。
@@ -99,10 +99,12 @@ public final class LocalCharacterCollector {
         if (query.isEmpty()) {
             throw new IOException("请先填写角色名");
         }
+        // 第 1 步：用 name_matches=<name>* 在 character 分类里按帖子热度找候选。
         String slug = query.toLowerCase(Locale.ROOT).replaceAll("\\s+", "_");
         String url = "/tags.json?search[name_matches]=" + enc(slug + "*")
             + "&search[category]=4&search[order]=count&limit=20";
         List<Candidate> out = parseCandidates(getJson(url));
+        // 第 2 步（可选）：中文名直接搜不到时，请 LLM 猜一个 Danbooru 标签，再拿 /tags.json 验证真假。
         if (out.isEmpty() && query.chars().anyMatch(c -> c > 0x7f) && llmConfigured()) {
             try {
                 String guessed = resolveTagByLlm(query, work == null ? "" : work);
@@ -126,6 +128,7 @@ public final class LocalCharacterCollector {
         if (out.isEmpty()) {
             return List.of();
         }
+        // 第 3 步：作品名命中的候选排前面，其次按帖子数降序；只给前 12 个。
         String workSlug = work == null ? "" : work.trim().toLowerCase(Locale.ROOT)
             .replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
         final String w = workSlug;
@@ -160,6 +163,7 @@ public final class LocalCharacterCollector {
      */
     public CharacterDraft collect(String tag, String displayName, String workInput)
         throws IOException, InterruptedException {
+        // 第 1 步：拉这个角色标签下的最多 100 条帖子，统计通用标签出现次数。
         String normalizedTag = LocalCharacterStore.normalizeTag(tag);
         if (normalizedTag.isEmpty() || !CharacterTagRules.isWellFormed(normalizedTag)) {
             throw new IOException("Danbooru 标签格式不合法：" + tag);
@@ -184,6 +188,7 @@ public final class LocalCharacterCollector {
             }
         }
 
+        // 第 2 步：Wiki 摘要只做 LLM 的辅助输入，失败不阻塞（拿不到就空字符串）。
         String wiki = "";
         try {
             List<Object> wikiRows = Json.asArray(Json.parse(getJson(
@@ -195,6 +200,7 @@ public final class LocalCharacterCollector {
             // Wiki 只是辅助；拿不到不影响按标签频率整理
         }
 
+        // 第 3 步：过滤掉人数 / 画质 / 禁用词，按出现次数得到候选（最多 100 个，LLM 只给前 80 个）。
         List<String> top = counts.entrySet().stream()
             .filter(e -> !CharacterTagRules.isSubjectWord(e.getKey()))
             .filter(e -> !CharacterTagRules.isDisallowed(e.getKey()))
@@ -213,6 +219,7 @@ public final class LocalCharacterCollector {
         String notes = "";
         String warning = "";
 
+        // 第 4 步：配了 LLM 就让它整理；任何失败都回退规则归类，并在 warning 里写明。
         if (llmConfigured()) {
             try {
                 Map<String, Object> result = classifyWithLlm(normalizedTag, displayName, workInput, wiki, counts, postTotal, allowed);
@@ -249,6 +256,7 @@ public final class LocalCharacterCollector {
             warning = "没有取到这个标签的帖子资料，请手动填写标签（也可以到 Danbooru 核对后再试）。";
         }
 
+        // 第 5 步：中文名优先级：LLM 给的中文名 > 用户输入 > 从标签转出的英文名。
         String name;
         if (!nameZh.isBlank()) {
             name = nameZh;
@@ -297,6 +305,11 @@ public final class LocalCharacterCollector {
         return String.join(", ", parts);
     }
 
+    /**
+     * 规则归类（不联网、不需要 key）：
+     * 出现次数至少为帖子数的 5% 才考虑；按 CharacterTagRules 的词形规则分到
+     * appearance / clothing，各最多 12 个；返回 [appearance, clothing]。
+     */
     private List<List<String>> heuristic(String tag, Map<String, Integer> counts, int total) {
         int min = Math.max(1, (int) Math.ceil(total * 0.05));
         List<String> appearance = new ArrayList<>();
@@ -319,6 +332,10 @@ public final class LocalCharacterCollector {
         return List.of(appearance, clothing);
     }
 
+    /**
+     * 把「候选标签 + 次数 + Wiki 摘要」交给 LLM，要求只返回一个 JSON 对象。
+     * 解析失败 / 不是对象 → 抛 IOException；返回的标签是否在候选里由调用方用 verifiedTags 过滤。
+     */
     private Map<String, Object> classifyWithLlm(String tag, String displayName, String workInput,
                                                 String wiki, Map<String, Integer> counts,
                                                 int postTotal, List<String> allowed)
@@ -354,6 +371,7 @@ public final class LocalCharacterCollector {
         return Json.asObject(parsed);
     }
 
+    /** 请 LLM 把中文名 / 作品转成一个 Danbooru 标签；返回空串表示没猜出来。 */
     private String resolveTagByLlm(String name, String work) throws IOException, InterruptedException {
         String content = chat(RESOLVE_PROMPT, "角色名：" + name + "\n作品：" + work);
         String json = extractJsonObject(content);
@@ -365,6 +383,10 @@ public final class LocalCharacterCollector {
         return CharacterTagRules.isWellFormed(tag) ? tag : "";
     }
 
+    /**
+     * 最小 LLM 客户端：POST 到 OpenAI 兼容的 /chat/completions，返回 choices[0].message.content。
+     * 非 2xx、响应里带 error、没有 choices / content 都转成带中文原因的 IOException，由上层回退规则。
+     */
     private String chat(String systemPrompt, String userPrompt) throws IOException, InterruptedException {
         if (!llmConfigured()) {
             throw new IOException("LLM 未配置");
@@ -424,6 +446,7 @@ public final class LocalCharacterCollector {
         return content;
     }
 
+    /** 访问 Danbooru 的只读 GET；超时 25 秒，429 单独提示，非 2xx 抛 IOException。 */
     private String getJson(String pathAndQuery) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + pathAndQuery))
             .timeout(Duration.ofSeconds(25))
@@ -442,6 +465,7 @@ public final class LocalCharacterCollector {
         return response.body();
     }
 
+    /** 只保留在候选统计里真实出现过的标签（防止 LLM 编造、也过滤掉人数 / 画质 / 禁用词）。 */
     private static List<String> verifiedTags(List<String> proposed, Map<String, Integer> counts) {
         LinkedHashSet<String> out = new LinkedHashSet<>();
         for (String raw : proposed) {

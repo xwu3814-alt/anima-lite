@@ -76,10 +76,10 @@ import javax.swing.event.DocumentListener;
  * 主窗口（Swing 版）：左侧角色库列表，右侧 refcard / 参数 / 提示词预览，下方任务队列表。
  *
  * 2026-12 改版要点：
- *   - 角色列表来自 Anima 角色库快照（CharacterRepository.reload）；
+ *   - 角色列表来自角色库快照（CharacterRepository.reload）；
  *   - 右侧详情 = RefCard（只读视图），也是提示词身份块的来源；
  *   - 「采集新角色…」：Java 本地轻量采集（Danbooru + 可选 LLM），保存到 data/cards；
- *   - 「从 Anima 后端采集（可选）…」：原来的 Anima 大项目后端路径；
+ *   - 「手动新增角色…」：不采集、不联网的空白表单，保存前同样走标签检查；
  *   - 新增「使用引导」与「创作词」。
  *
  * 线程模型（答辩必问）：
@@ -102,8 +102,6 @@ public class MainFrame extends JFrame {
     private final TaskQueue queue;
     private final HistoryStore history;
     private final ImageBackend backend;
-    private final String animaUrl;
-    private final Path animaRoot;
     /** 提示词润色（LLM）；配置从 data/settings.json / 环境变量读取。 */
     private final PromptPolishService polishService;
     private final JButton polishButton = Theme.button("润色…", Theme.Kind.GHOST);
@@ -167,14 +165,7 @@ public class MainFrame extends JFrame {
     /** 兼容旧调用（截图 / 其他入口）：未指定依赖时按 root 自动装配。 */
     public MainFrame(Path root, CharacterRepository cards, PromptComposer composer,
                      TaskQueue queue, HistoryStore history, ImageBackend backend) {
-        this(root, cards, composer, queue, history, backend,
-            "http://127.0.0.1:8000", Paths.get("D:/AI/Anima"), null, null);
-    }
-
-    public MainFrame(Path root, CharacterRepository cards, PromptComposer composer,
-                     TaskQueue queue, HistoryStore history, ImageBackend backend,
-                     String animaUrl, Path animaRoot) {
-        this(root, cards, composer, queue, history, backend, animaUrl, animaRoot, null, null);
+        this(root, cards, composer, queue, history, backend, null, null);
     }
 
     /**
@@ -183,7 +174,7 @@ public class MainFrame extends JFrame {
      */
     public MainFrame(Path root, CharacterRepository cards, PromptComposer composer,
                      TaskQueue queue, HistoryStore history, ImageBackend backend,
-                     String animaUrl, Path animaRoot, LocalModelCatalog sharedCatalog,
+                     LocalModelCatalog sharedCatalog,
                      animlite.workflow.WorkflowGraph sharedGraph) {
         super("AnimaLite —— 角色库驱动的出图任务管理器");
         this.root = root;
@@ -192,8 +183,6 @@ public class MainFrame extends JFrame {
         this.queue = queue;
         this.history = history;
         this.backend = backend;
-        this.animaUrl = (animaUrl == null || animaUrl.isBlank()) ? "http://127.0.0.1:8000" : animaUrl;
-        this.animaRoot = animaRoot;
         this.polishService = new PromptPolishService(root);
         this.promptLibrary = new PromptLibraryService(root);
         if (!this.promptLibrary.getLoadMessage().isBlank()) {
@@ -292,10 +281,6 @@ public class MainFrame extends JFrame {
         dataMenu.add(localCollect);
         dataMenu.add(manualAdd);
         dataMenu.addSeparator();
-        JMenuItem collect = new JMenuItem("从 Anima 后端采集（可选）…");
-        collect.addActionListener(e -> openCollectDialog());
-        dataMenu.add(collect);
-        dataMenu.addSeparator();
         dataMenu.add(exit);
 
         JMenu workflowMenu = new JMenu("工作流");
@@ -379,9 +364,8 @@ public class MainFrame extends JFrame {
         JMenuItem about = new JMenuItem("关于");
         about.addActionListener(e -> JOptionPane.showMessageDialog(this,
             "Anima Lite 2.0\nJava SE 课程作品\n"
-                + "角色库（Anima 角色库快照）+ 提示词编排 + 任务队列\n"
-                + "提示词润色: " + polishService.status() + "\n"
-                + "采集后端: " + animaUrl,
+                + "角色库快照 + 提示词编排 + 任务队列\n"
+                + "提示词润色: " + polishService.status(),
             "关于", JOptionPane.INFORMATION_MESSAGE));
         helpMenu.add(guide);
         helpMenu.add(about);
@@ -543,7 +527,7 @@ public class MainFrame extends JFrame {
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttons.setOpaque(false);
         JButton collectButton = Theme.button("采集新角色…", Theme.Kind.SECONDARY);
-        collectButton.setToolTipText("查 Danbooru 自动整理，保存到本地角色库（不需要 Anima 后端）");
+        collectButton.setToolTipText("查 Danbooru 自动整理，保存到本地角色库");
         collectButton.addActionListener(e -> openLocalCollectDialog());
         JButton previewButton = Theme.button("刷新预览", Theme.Kind.SECONDARY);
         previewButton.addActionListener(e -> updatePreview());
@@ -725,39 +709,27 @@ public class MainFrame extends JFrame {
         modelBox.setToolTipText(offlineHint);
     }
 
+    /** 把仓库里的全部角色同步给表格模型（调用方：构造、重新加载、本地新增后）。 */
     private void refreshCards() {
         cardModel.setCards(cards.all());
         cardCountLabel.setText(String.valueOf(cards.size()));
         setTitle("AnimaLite — 角色库 " + cards.size() + " 张 · " + backend.name());
     }
 
+    /** 「数据 → 重新加载角色库」：重新读快照 + data/cards，再刷新列表并选中第一张。 */
     private void reloadAll() {
         cards.reload(root);
         refreshCards();
         if (cardModel.getRowCount() > 0) {
             cardTable.setRowSelectionInterval(0, 0);
         }
-        showMessage("已重新加载：Anima 快照 " + cards.getLibraryCount()
+        showMessage("已重新加载：角色库快照 " + cards.getLibraryCount()
             + " 张 + 自定义 " + cards.getCustomCount() + " 张");
-    }
-
-    /** 采集入库并刷新快照后由 CollectDialog 回调（已在 EDT）。 */
-    private void reloadLibraryAfterCollect() {
-        cards.reload(root);
-        refreshCards();
-        showMessage("角色库已刷新：Anima 快照 " + cards.getLibraryCount()
-            + " 张 + 自定义 " + cards.getCustomCount() + " 张");
-    }
-
-    private void openCollectDialog() {
-        CollectDialog dialog = new CollectDialog(this, cards, root, animaRoot, animaUrl,
-            this::reloadLibraryAfterCollect);
-        dialog.setVisible(true);
     }
 
     private static String sourceLabel(CharacterCard card) {
         if ("anima".equalsIgnoreCase(card.getSource())) {
-            return "Anima 角色库快照";
+            return "角色库快照";
         }
         if ("local".equalsIgnoreCase(card.getSource())) {
             return "本地采集";
@@ -894,6 +866,11 @@ public class MainFrame extends JFrame {
         currentCardPreview = file;
     }
 
+    /**
+     * 选中角色后的联动（表格 selection 监听器调用）：
+     * 缩略图 → refcard 文本 → 把角色默认参数填回参数区 → 刷新提示词预览。
+     * 这里只读 CharacterCard，不改它。
+     */
     private void onCardSelected(int row) {
         CharacterCard card = cardModel.getCard(row);
         updateCardPreview(card);
@@ -970,11 +947,15 @@ public class MainFrame extends JFrame {
         return text.length() <= 80 ? text : text.substring(0, 80) + "…";
     }
 
+    /**
+     * 刷新提示词预览：身份块 + 创作词 + 参数 → PromptBundle → 只读文本框。
+     * 只做 compose，不提交（提交在 {@link #submitTask()}）。
+     */
     private void updatePreview() {
         CharacterCard card = cardModel.getCard(cardTable.getSelectedRow());
         if (card == null) {
             previewArea.setText(cards.size() == 0
-                ? "角色库为空：先点「数据 → 采集新角色…」或运行 sync_library.bat 导出快照。"
+                ? "角色库为空：先点「数据 → 采集新角色…」或「数据 → 手动新增角色…」加一张卡。"
                 : "先在左边选一张角色卡。");
             return;
         }
@@ -999,6 +980,10 @@ public class MainFrame extends JFrame {
         }
     }
 
+    /**
+     * 提交任务：compose → TaskQueue.submit（立刻返回 taskId，不阻塞界面）。
+     * 参数 / 种子非法或文本校验被拦截时弹中文提示，不入队。
+     */
     private void submitTask() {
         CharacterCard card = cardModel.getCard(cardTable.getSelectedRow());
         if (card == null) {
@@ -1324,6 +1309,11 @@ public class MainFrame extends JFrame {
         statusMessageUntil = System.currentTimeMillis() + 5000L;
     }
 
+    /**
+     * 界面定时器：每 400ms 把队列快照刷到任务表；第一次看到任务变成
+     * 成功 / 失败时只提示一次（notifiedTerminal 去重），成功时自动选中该行。
+     * 所有控件更新都在 EDT 上（Timer 的回调本来就在 EDT）。
+     */
     private void installTimer() {
         Timer timer = new Timer(400, e -> {
             taskModel.fireTableDataChanged();

@@ -85,7 +85,7 @@ public class ConsoleMenu {
     private void printBanner() {
         System.out.println("==============================================");
         System.out.println("  Anima Lite —— 角色库驱动的出图任务管理器");
-        System.out.println("  Anima 快照 " + cards.getLibraryCount() + " 张 + 自定义 " + cards.getCustomCount()
+        System.out.println("  角色库快照 " + cards.getLibraryCount() + " 张 + 本地卡 " + cards.getCustomCount()
             + " 张 · 后端 " + backend.name());
         Object generatedAt = cards.getLibraryMeta().get("generatedAt");
         if (generatedAt != null) {
@@ -211,7 +211,7 @@ public class ConsoleMenu {
         System.out.println();
         System.out.println("后端：" + backend.name());
         System.out.println("可用：" + (backend.isAvailable() ? "是" : "否（检查 ComfyUI 是否在 127.0.0.1:8188 运行）"));
-        System.out.println("角色库：Anima 快照 " + cards.getLibraryCount() + " 张（只读）+ 自定义 "
+        System.out.println("角色库：快照 " + cards.getLibraryCount() + " 张（只读）+ 本地 / 自定义 "
             + cards.getCustomCount() + " 张");
         Object version = cards.getLibraryMeta().get("filterVersion");
         if (version != null) {
@@ -226,8 +226,8 @@ public class ConsoleMenu {
         System.out.println("2. 菜单 2 预览提示词（角色 refcard → prompt）；");
         System.out.println("3. 菜单 3 选角色后提交任务；4/5 看队列与历史；");
         System.out.println("   场景/光照/动作等创作层在 GUI 的「创作词」里写，不再有场景预设；");
-        System.out.println("4. 本地角色数据在 data/library/characters.json（Anima 角色库快照，只读）；");
-        System.out.println("   想加角色 → 在 GUI 点「采集新角色（自动整理并入库）…」（联网查 Danbooru）或「手动新增角色…」（不联网），都不需要 Anima 后端。");
+        System.out.println("4. 角色库快照在 data/library/characters.json（只读，随项目提供）；");
+        System.out.println("   想加角色 → 在 GUI 点「采集新角色（自动整理并入库）…」（联网查 Danbooru）或「手动新增角色…」（不联网）。");
         System.out.println("6. 后端为 Mock(离线占位) 时只会生成占位图——这是故意让无显卡环境也能演示；");
         System.out.println("   真实出图需要启动 ComfyUI（默认 127.0.0.1:8188）后用 run.bat 在线运行。");
         System.out.println("7. 采集/快照/refcard 的详细设计见 docs/角色库模块-功能说明与实现思路.md。");

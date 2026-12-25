@@ -27,12 +27,11 @@ public final class GuiApp {
 
     public static void launch(Path root, CharacterRepository cards,
                               PromptComposer composer, TaskQueue queue, HistoryStore history,
-                              ImageBackend backend, String animaUrl, Path animaRoot,
-                              LocalModelCatalog catalog, WorkflowGraph graph) {
+                              ImageBackend backend, LocalModelCatalog catalog, WorkflowGraph graph) {
         SwingUtilities.invokeLater(() -> {
             Theme.install();
             MainFrame frame = new MainFrame(root, cards, composer, queue, history, backend,
-                animaUrl, animaRoot, catalog, graph);
+                catalog, graph);
             frame.setVisible(true);
         });
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

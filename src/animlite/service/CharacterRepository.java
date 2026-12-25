@@ -18,11 +18,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 角色卡仓库：加载「Anima 角色库快照」+ 旧的 data/cards/*.json 自定义卡。
+ * 角色卡仓库：加载随仓库提供的角色库快照 + 本地 data/cards/*.json 角色卡。
  *
  * 2026-12 起的数据来源有两层：
- *   1. data/library/characters.json —— 从 Anima character-db 导出的 base 形态快照（只读）；
- *   2. data/cards/*.json           —— Java 本地采集（source=local）与旧自定义卡（source=custom）。
+ *   1. data/library/characters.json —— 随项目提供的 base 形态角色库快照（只读）；
+ *   2. data/cards/*.json           —— Java 本地采集（source=local）与历史自定义卡（source=custom）。
  * 两个来源合在一个 LinkedHashMap 里，快照先加载；id 重复时保留先加载的那张。
  *
  * 存储选型是「内存集合（LinkedHashMap）」（课程要求三选一之一），
@@ -36,7 +36,7 @@ public class CharacterRepository {
     private Map<String, Object> libraryMeta = Map.of();
 
     /**
-     * 兼容旧入口：清空后只加载一个 cards 目录（data/cards）——不再带 Anima 快照。
+     * 兼容旧入口：清空后只加载一个 cards 目录（data/cards）——不再带角色库快照。
      * 正常启动请用 {@link #reload(Path)}。
      */
     public void loadAll(Path dir) {
@@ -60,10 +60,10 @@ public class CharacterRepository {
             loadLibrary(libraryFile);
         } else {
             Log.warn("没有找到角色库快照：%s", libraryFile);
-            Log.warn("请先运行 tools/sync_anima_library.js（或 sync_library.bat）导出；现在只能用自定义卡。");
+            Log.warn("请确认 data/library/characters.json 在项目里；现在只能加载 data/cards 下的角色卡。");
         }
         loadFolder(root.resolve("data").resolve("cards"));
-        Log.info("角色库加载完成：Anima 快照 %d 张 + 自定义 %d 张，跳过 %d 张",
+        Log.info("角色库加载完成：快照 %d 张 + 本地卡 %d 张，跳过 %d 张",
             libraryCount, cards.size() - libraryCount, skipped);
     }
 
@@ -95,7 +95,7 @@ public class CharacterRepository {
                     Log.warn("跳过损坏的角色库记录：%s", e.getMessage());
                 }
             }
-            Log.info("Anima 角色库快照：%d 张（%s）", libraryCount,
+            Log.info("角色库快照：%d 张（%s）", libraryCount,
                 String.valueOf(libraryMeta.getOrDefault("filterVersion", "?")));
         } catch (IOException e) {
             Log.error("读取角色库快照失败：%s", e.getMessage());

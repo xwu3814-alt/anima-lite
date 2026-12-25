@@ -99,6 +99,11 @@ public final class WorkflowCompiler {
 
     // ---------------------------------------------------------------- 解析 & 校验
 
+    /**
+     * 一次编译的工作区：先把启用的节点找出来（固定槽位：正/负提示词、LoRA、起点、
+     * 细节修复、放大、预览、保存、对比），再把 CompileContext 里的参数和节点 params
+     * 解析成最终值。resolve() 只做解析和校验，不生成 JSON。
+     */
     private static final class Plan {
         private final WorkflowGraph graph;
         private final CompileContext ctx;
@@ -141,6 +146,12 @@ public final class WorkflowCompiler {
             this.ctx = ctx;
         }
 
+        /**
+         * 解析顺序（越靠前越基础）：
+         *   找固定槽位 → 提示词 → 生成参数 → LoRA 链 → 模型名 → 起点附加项
+         *   → 放大 → 细节修复 → 文件名前缀 → 对比模式。
+         * 每一步都可能抛中文 WorkflowException（缺节点 / 值越界 / 缺模型名）。
+         */
         void resolve() throws WorkflowException {
             posNode = required(NodeType.PROMPT_POSITIVE);
             negNode = required(NodeType.PROMPT_NEGATIVE);
@@ -543,8 +554,17 @@ public final class WorkflowCompiler {
 
         // ------------------------------------------------------------ 生成 ComfyUI API JSON
 
+        /**
+         * 按固定顺序拼出 ComfyUI API JSON：
+         *   隐式 AnimaBase（UNETLoader → LoRA 链 → CFGZeroStar；CLIPLoader → LoRA 链；VAELoader）
+         *   → 正/负 CLIPTextEncode → 起点（EmptyLatentImage / LoadImage + VAEEncode）
+         *   → KSampler → VAEDecode → [FaceDetailer] → [ImageUpscaleWithModel]
+         *   → [CR Simple Image Compare] → 启用的 SaveImage / PreviewImage。
+         * 每个 add(...) 的 key 就是输出 JSON 里的节点 id，inputs 里用 ref(id, slot) 连线。
+         */
         Map<String, Object> buildApi() {
             Map<String, Object> api = new LinkedHashMap<>();
+            // 隐式底座：UNET / 文本编码器 / VAE 三个加载器，不属于用户节点。
             add(api, "unet", "UNETLoader", inputs(
                 "unet_name", unetName, "weight_dtype", "default"));
             add(api, "clip", "CLIPLoader", inputs(
@@ -554,6 +574,7 @@ public final class WorkflowCompiler {
             String modelSource = "unet";
             String clipSource = "clip";
             int clipSlot = 0;
+            // LoRA 串链：每个 LoraLoader 接上一个 MODEL / CLIP，最后一个接到 CFGZeroStar 和提示词编码。
             for (int i = 0; i < loras.size(); i++) {
                 LoraLink link = loras.get(i);
                 String id = "lora_" + (i + 1);
@@ -570,6 +591,7 @@ public final class WorkflowCompiler {
             add(api, "cfg_zero", "CFGZeroStar", inputs("model", ref(modelSource, 0)));
             String samplingModel = "cfg_zero";
 
+            // 提示词编码：用 LoRA 链最后的 CLIP。
             String posId = "pos_encode";
             String negId = "neg_encode";
             add(api, posId, "CLIPTextEncode", inputs(
@@ -578,6 +600,7 @@ public final class WorkflowCompiler {
                 "text", negativeText, "clip", ref(clipSource, clipSlot)));
 
             String latentSource;
+            // 起点二选一：文生图 = 空 latent；图生图 = LoadImage + VAEEncode。
             if (starterType == NodeType.TXT2IMG) {
                 add(api, "empty_latent", "EmptyLatentImage", inputs(
                     "width", width, "height", height, "batch_size", batchSize));
@@ -603,6 +626,7 @@ public final class WorkflowCompiler {
                 "samples", ref("ksampler", 0), "vae", ref("vae", 0)));
             String imageSource = "vae_decode";
 
+            // 可选的细节修复（FaceDetailer），接在解码后的图上。
             if (adetailerNode != null) {
                 DetailerSettings d = detailer;
                 add(api, "adetailer_detector", "UltralyticsDetectorProvider", inputs(
@@ -654,6 +678,7 @@ public final class WorkflowCompiler {
                 imageSource = "adetailer_face_detailer";
             }
 
+            // 可选的放大：UpscaleModelLoader → ImageUpscaleWithModel。
             if (upscaleNode != null) {
                 add(api, "upscale_loader", "UpscaleModelLoader", inputs(
                     "model_name", upscaleModelName));
@@ -663,6 +688,8 @@ public final class WorkflowCompiler {
                 imageSource = "upscale_apply";
             }
 
+            // 可选的对比：两张图合成一张（ComfyUI 原生 ImageCompare 没有 IMAGE 输出，
+            // 所以用 Comfyroll 的 CR Simple Image Compare；需要安装该扩展）。
             if (compareNode != null) {
                 // ComfyUI 原生 ImageCompare 只是前端滑杆（不产出可保存的合成图）；
                 // 要得到一张可保存/下载的并排图，用 Comfyroll 的 CR Simple Image Compare：
@@ -689,6 +716,7 @@ public final class WorkflowCompiler {
                 imageSource = "compare_side_by_side";
             }
 
+            // 输出：保存 / 预览都接最后一张图（可能经过放大 / 细节 / 对比）。
             if (saveNode != null) {
                 add(api, "save_image", "SaveImage", inputs(
                     "filename_prefix", filenamePrefix,

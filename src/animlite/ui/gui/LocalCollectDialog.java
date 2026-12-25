@@ -39,7 +39,12 @@ import javax.swing.SwingUtilities;
  * 流程：角色名 → Danbooru tags / posts / wiki → （可选 LLM）整理成草稿
  * → 用户在表单里核对/修改 → 保存到 data/cards/local_*.json。
  *
- * 不依赖 Anima 大项目；网络请求在后台线程里做，结果通过 invokeLater 回到 EDT。
+ * 全部在 Java 内完成；网络请求在后台线程里做，结果通过 invokeLater 回到 EDT。
+ *
+ * 两种模式共用这个类：
+ *   - manual=false（默认）：上面有查询行，可「自动采集」或按手填的 Danbooru 标签整理；
+ *   - manual=true：隐藏查询行，直接显示空白表单（不联网，不需要 key）。
+ * 两种模式保存前都走 CharacterTagValidator，成功后把 local ID 放在 savedId（调用方据此重载）。
  */
 public final class LocalCollectDialog extends JDialog {
 
@@ -104,7 +109,7 @@ public final class LocalCollectDialog extends JDialog {
 
         if (manual) {
             setStatus("手动新增：直接填下面的字段。至少填「显示名称」和「触发词 / 英文名」，再点「保存到本地角色库」。"
-                + "\n保存前会按与自动采集相同的标准检查标签；不需要联网，也不需要 Anima 后端。");
+                + "\n保存前会按与自动采集相同的标准检查标签；不需要联网。");
         } else {
             setStatus("就绪：填角色名后点「自动采集」。也可以在标签框里直接填 Danbooru 标签再点「按所选标签整理」。"
                 + "\n采集来源：danbooru.donmai.us（需要联网）；LLM：" + collector.configSummary());
@@ -130,7 +135,7 @@ public final class LocalCollectDialog extends JDialog {
                 + "<b>保存前按与自动采集相同的标准检查标签</b>（格式、词表、外观/服装归类）。</html>"
             : "<html>输入角色名（英文更容易命中）→ 查 Danbooru 的用户标签、帖子高频词和 Wiki 摘要"
                 + " → 整理成下面的草稿 → 核对后保存。<br>保存位置：<code>data/cards/local_*.json</code>，"
-                + "会立刻出现在角色库里；<b>不需要 Anima 后端</b>。</html>");
+                + "会立刻出现在角色库里。</html>");
         top.add(intro, BorderLayout.NORTH);
         JLabel config = new JLabel(manual
             ? "本地提示词库：" + (promptLibrary == null ? "未加载" : promptLibrary.count() + " 条")
@@ -275,6 +280,11 @@ public final class LocalCollectDialog extends JDialog {
         return LocalCharacterStore.normalizeTag(item == null ? "" : String.valueOf(item));
     }
 
+    /**
+     * 「自动采集」：后台线程里 搜候选 → 取最高热度 → collect 成草稿，
+     * 每个结果都经 invokeLater 回 EDT 更新下拉框 / 表单 / 状态。
+     * busy 期间按钮不可点，避免重复提交。
+     */
     private void autoCollect() {
         if (busy) {
             return;
@@ -329,6 +339,7 @@ public final class LocalCollectDialog extends JDialog {
         }, "local-character-search").start();
     }
 
+    /** 「按所选标签整理」：跳过候选搜索，直接用手填 / 选中的 Danbooru 标签 collect。 */
     private void refineFromTagBox() {
         if (busy) {
             return;
@@ -364,6 +375,7 @@ public final class LocalCollectDialog extends JDialog {
         }, "local-character-refine").start();
     }
 
+    /** 把采集到的草稿填进表单字段，并在状态栏显示采集提示（warning / notes）；之后用户可继续改。 */
     private void applyDraft(CharacterDraft draft, String tag) {
         tagBox.setSelectedItem(tag);
         displayNameField.setText(draft.name());
@@ -384,6 +396,7 @@ public final class LocalCollectDialog extends JDialog {
         setStatus(text.isBlank() ? "已整理出草稿，请核对后保存。" : text);
     }
 
+    /** 从界面字段读出当前草稿（不是从 collector 的返回值），保存/检查都用它。 */
     private CharacterDraft currentDraft() {
         String tag = selectedTag();
         String name = displayNameField.getText().trim();
@@ -401,6 +414,7 @@ public final class LocalCollectDialog extends JDialog {
             currentNotes, "");
     }
 
+    /** 把检查结果里规范化 / 归好类的列表替换回草稿，其余字段保持用户输入。 */
     private static CharacterDraft normalizedDraft(CharacterDraft original, CharacterTagValidator.Result check) {
         return new CharacterDraft(
             original.tag(), original.name(), original.nameEn(), original.work(), original.workName(),
@@ -456,6 +470,13 @@ public final class LocalCollectDialog extends JDialog {
             + "\n\n点「保存到本地角色库」时也会按同样的标准再检查一次。", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /**
+     * 保存：取当前表单 → CharacterTagValidator 检查 →
+     * errors 阻止；有 changes / warnings / libraryMissing 先确认 →
+     * 应用检查后的字段 → 同 ID 覆盖确认 → LocalCharacterStore.save → dispose。
+     *
+     * 成功后 {@link #savedId} 非空，由 MainFrame 重新加载角色库并选中它。
+     */
     private void saveDraft() {
         if (busy) {
             return;

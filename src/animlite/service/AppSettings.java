@@ -11,16 +11,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 应用级设置：从 data/settings.json 读 comfyRoot / comfyUrl / animaUrl。
+ * 应用级设置：从 data/settings.json 读 comfyRoot / comfyUrl。
  *
  * 与 LlmConfig 分工：LlmConfig 管润色的 llm 子对象（防止 key 进日志/仓库）；
- * 本类管本地路径和两个服务的地址。文件不存在时用内置默认值；解析失败时
+ * 本类管 ComfyUI 的本地目录和地址。文件不存在时用内置默认值；解析失败时
  * 不崩溃，退回默认值并进行记录（由调用方决定怎么提示）。
  */
 public final class AppSettings {
 
     public static final String DEFAULT_COMFY_URL = "http://127.0.0.1:8188";
-    public static final String DEFAULT_ANIMA_URL = "http://127.0.0.1:8000";
 
     /** 本机常见安装路径（只在本机存在时采用；用户可在 settings 里改）。 */
     private static final List<String> COMMON_COMFY_ROOTS = List.of(
@@ -32,21 +31,18 @@ public final class AppSettings {
     private final Path root;
     private final String comfyRoot;
     private final String comfyUrl;
-    private final String animaUrl;
     private final String loadMessage;
 
-    private AppSettings(Path root, String comfyRoot, String comfyUrl, String animaUrl, String loadMessage) {
+    private AppSettings(Path root, String comfyRoot, String comfyUrl, String loadMessage) {
         this.root = root;
         this.comfyRoot = comfyRoot == null ? "" : comfyRoot;
         this.comfyUrl = comfyUrl == null ? "" : comfyUrl;
-        this.animaUrl = animaUrl == null ? "" : animaUrl;
         this.loadMessage = loadMessage == null ? "" : loadMessage;
     }
 
     public static AppSettings load(Path root) {
         String comfyRoot = "";
         String comfyUrl = "";
-        String animaUrl = "";
         String message = "";
         Path file = root == null ? null : root.resolve("data").resolve("settings.json");
         if (file != null && Files.isRegularFile(file)) {
@@ -54,7 +50,6 @@ public final class AppSettings {
                 Map<String, Object> settings = Json.asObject(Json.parse(Files.readString(file, StandardCharsets.UTF_8)));
                 comfyRoot = Json.string(settings, "comfyRoot", "");
                 comfyUrl = Json.string(settings, "comfyUrl", "");
-                animaUrl = Json.string(settings, "animaUrl", "");
             } catch (IOException | RuntimeException e) {
                 message = "data/settings.json 读取失败，已用默认设置：" + e.getMessage();
             }
@@ -76,10 +71,7 @@ public final class AppSettings {
         if (comfyUrl.isBlank()) {
             comfyUrl = DEFAULT_COMFY_URL;
         }
-        if (animaUrl.isBlank()) {
-            animaUrl = DEFAULT_ANIMA_URL;
-        }
-        return new AppSettings(root, comfyRoot, comfyUrl, animaUrl, message);
+        return new AppSettings(root, comfyRoot, comfyUrl, message);
     }
 
     public Path getRoot() {
@@ -93,10 +85,6 @@ public final class AppSettings {
 
     public String getComfyUrl() {
         return comfyUrl;
-    }
-
-    public String getAnimaUrl() {
-        return animaUrl;
     }
 
     public String getLoadMessage() {
