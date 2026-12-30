@@ -311,10 +311,11 @@ LoRA 名字用本地扫描给出的 ComfyUI 相对名（本机 330 个可选）�
   按需加载当前角色，点击缩略图看大图；没有预览的角色显示「暂无预览」。缩略图随仓库提供。
 - **任务产物预览**：双击下方任务行（或「任务 → 预览选中产物…」）打开 `ImagePreviewDialog`；只读取本项目 `out/` 下
   的任务产物，自适应窗口显示文件名、尺寸、大小。
-- **对比合成**：菜单「工作流 → 模型放大 2x + 对比合成（演示）」在内存里启用 `upscale_model` 与 `compare_image`，
-  提交后 ComfyUI 用 `CR Simple Image Compare` 生成 SOURCE/RESULT（或 BEFORE/AFTER）并排图，经 SaveImage 落盘，
+- **放大 + 对比**：菜单「工作流 → SD 放大 2x + 对比合成（演示）」在内存里启用 `upscale_model` 与 `compare_image`，
+  提交后 ComfyUI 用 `UltimateSDUpscale` 先把结果放大 2x 并低降噪重绘补细节（默认 4 步 / denoise 0.14；cfg、
+  采样器、调度器跟随主采样），再用 `CR Simple Image Compare` 生成 BEFORE/AFTER 并排图，经 SaveImage 落盘；
   任务产物本身就是一张对比图，可在预览里看。关闭开关恢复默认 txt2img 链。
-- 对比需要 Comfyroll 扩展；`install_extensions.bat --check` 会检查 `CR Simple Image Compare` 的安装情况（见清单）。
+- 放大对比需要 ComfyUI_UltimateSDUpscale + Comfyroll 扩展；`install_extensions.bat --check` 会检查这两个节点。
 - 只有 `compare_image` 是跑不起来的：合成图还要接 preview 或 save；txt2img 没有前后差异时也会中文报错。
 
 ### 出图效果不对（糊、发灰、细节塌）
@@ -470,7 +471,7 @@ classDiagram
 7. 「采集新角色」的本地轻量版需要联网访问 Danbooru；未配 LLM 时按帖子频率与词形规则归类，质量有限。
    它只覆盖 Danbooru 一个来源，不代表完整官方设定；离线时仍可浏览快照、手动新增角色或手写自定义卡。
 8. 角色库快照只含 base 形态，共 214 张；另有 3 张历史 OC 自定义卡。
-9. 节点化第一版是**固定槽位的线性链**（不是自由连线画布）；GUI 的节点清单/编译预览是只读的，完整节点参数编辑尚未做（`img2img` 有专用设置对话框，放大/对比有演示开关）。真实出图已验证：默认 txt2img、`upscale_model` + `compare_image`（放大 2x + 并排对比，1724×1356）、`img2img`（denoise 0.5，832×1216，35s）；`adetailer` 仍只有编译器与离线单测，默认 `detector` 为空、没有真实出图。对比合成用 Comfyroll `CR Simple Image Compare`（核心 `ImageCompare` 只是前端滑杆、不产可保存合成图），需要装 Comfyroll 扩展；默认 txt2img 没有前后差异时，单开 compare 会中文报错。角色标准预览是 `data/previews/` 的 208 张 standard 缩略图；任务产物预览只读 `out/` 下文件。
+9. 节点化第一版是**固定槽位的线性链**（不是自由连线画布）；GUI 的节点清单/编译预览是只读的，完整节点参数编辑尚未做（`img2img` 有专用设置对话框，放大/对比有演示开关）。真实出图已验证：默认 txt2img、`upscale_model` + `compare_image`（UltimateSDUpscale SD 放大 2x + 重绘 + 并排对比，1724×1356）、`img2img`（denoise 0.5，832×1216，35s）；`adetailer` 仍只有编译器与离线单测，默认 `detector` 为空、没有真实出图。对比合成用 Comfyroll `CR Simple Image Compare`（核心 `ImageCompare` 只是前端滑杆、不产可保存合成图），需要装 Comfyroll 与 ComfyUI_UltimateSDUpscale 扩展；默认 txt2img 没有前后差异时，单开 compare 会中文报错。角色标准预览是 `data/previews/` 的 208 张 standard 缩略图；任务产物预览只读 `out/` 下文件。
 10. 提示词库：本地搜索/分类/收藏/新增/编辑/删除/恢复备份已完成；CSV/JSON 导入导出、Danbooru Wiki 在线查询未做（Wiki 是设计中的加分项）；种子 904 条随仓库提供；目前 551 条带 `description`，其余留空可手动补。
 11. 润色：LLM 主路径已真调验证（DeepSeek Flash）；未配置时是中文错误提示，没有离线规则兜底；模型给出的标签未做 Danbooru 存在性校验，采用前需人工核对。
 12. 模型扫描不比对文件内容哈希：大小 + mtime 都没变的内容替换检测不到；普通改名/增删/改文件可发现。

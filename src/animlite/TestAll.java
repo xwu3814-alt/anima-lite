@@ -17,7 +17,7 @@ import java.util.function.IntSupplier; // JDK 内置函数式接口：无参、�
  * 【主流程位置】上游：test.bat 编译后执行本类（java -cp build animlite.TestAll），用进程退出码
  *              判断成败，报告重定向到 out/test-report.txt；
  *              下游：SafetyGuard / PromptPolish / LocalModelCatalog / Workflow / PromptLibrary /
- *              LocalCharacter 六个 SelfTest 的 runTests()（共 278 项用例，全部离线）。
+ *              LocalCharacter 六个 SelfTest 的 runTests()（共 279 项用例，全部离线）。
  * 【课程知识点】方法引用（ClassName::runTests 转成 IntSupplier）、函数式接口、异常兜底
  *              （catch Throwable 防止单模块崩溃拖垮整场测试）、System.exit 退出码约定。
  * 【建议读法】main()（六次 run 调用 + 汇总判定，从上往下）→ run()（统一包装：正常返回失败数，

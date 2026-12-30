@@ -56,8 +56,8 @@ public enum NodeType {
             new Port("positive", PortType.CONDITIONING),
             new Port("negative", PortType.CONDITIONING)),
         List.of(new Port("image", PortType.IMAGE))),
-    // 模型放大：image 进 image 出（分辨率变大）。
-    UPSCALE_MODEL("upscale_model", "模型放大", Role.UPSCALE,
+    // SD 放大：image 进 image 出（放大模型放大 + 分块低降噪重绘补细节，编译为 UltimateSDUpscale）。
+    UPSCALE_MODEL("upscale_model", "SD 放大（UltimateSDUpscale）", Role.UPSCALE,
         List.of(new Port("image", PortType.IMAGE)),
         List.of(new Port("image", PortType.IMAGE))),
     // 终点（SINK）：只吃不吐——预览/保存是流水线末端，没有输出端口。

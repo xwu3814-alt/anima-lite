@@ -43,6 +43,16 @@
       "testedCommit": "d78b780ae43fcf8c6b7c6505e6ffb4584281ceca"
     },
     {
+      "id": "ultimatesdupscale",
+      "name": "ComfyUI_UltimateSDUpscale",
+      "required": false,
+      "purpose": "UltimateSDUpscale（SD 放大：先按放大模型放大，再分块低降噪重绘补细节）；「SD 放大 + 对比」演示需要",
+      "repo": "https://github.com/ssitu/ComfyUI_UltimateSDUpscale",
+      "target": "custom_nodes/ComfyUI_UltimateSDUpscale",
+      "testNode": "UltimateSDUpscale",
+      "testedCommit": "c48d60df1ee24b47c4e6acacaf1038aff2698cf3"
+    },
+    {
       "id": "comfyui_manager",
       "name": "ComfyUI-Manager",
       "required": false,

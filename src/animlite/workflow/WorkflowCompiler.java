@@ -25,7 +25,7 @@ import java.util.Set;
  *              → buildApi()（固定线性链怎么一段段拼出来，LoRA 串链是难点）。
  *
  * <p>固定槽位：隐式 AnimaBase（UNETLoader→[LoraLoader 链]→CFGZeroStar；CLIPLoader→[LoraLoader 链]；
- * VAELoader）→ 提示词 CLIPTextEncode → KSampler → VAEDecode → [FaceDetailer] → [ImageUpscaleWithModel]
+ * VAELoader）→ 提示词 CLIPTextEncode → KSampler → VAEDecode → [FaceDetailer] → [UltimateSDUpscale（SD 放大 + 重绘）]
  * → [CR Simple Image Compare] → 启用的输出节点。preview_image → PreviewImage，save_image → SaveImage；
  * compare_image 编译成 ComfyUI 的 CR Simple Image Compare（并排合成 IMAGE，再接 save/preview）。</p>
  *
@@ -179,6 +179,12 @@ public final class WorkflowCompiler {
         private String imageName;        // img2img 输入图文件名
         private double denoise;          // txt2img 恒 1.0；img2img 取解析值
         private String upscaleModelName;
+        private double upscaleBy;          // 最终放大倍率（原图 × 它；与放大模型自身倍率无关）
+        private int upscaleSteps;          // SD 重绘步数（默认 4：turbo 档低步数）
+        private double upscaleDenoise;     // SD 重绘降噪（默认 0.14：只补细节，不大改画面）
+        private String upscaleModeType;    // 分块模式：Linear / Chess / None
+        private int upscaleTileWidth;      // 分块宽（像素）
+        private int upscaleTileHeight;     // 分块高（像素）
         private String filenamePrefix;
         private String compareMode;
         private DetailerSettings detailer; // adetailer 启用时才非 null
@@ -514,7 +520,12 @@ public final class WorkflowCompiler {
             }
         }
 
-        /** 解析放大模型名：ctx 覆盖 > 节点 model（兼容三个键名）；空白抛中文错误并给示例文件名。 */
+        /**
+         * 解析 SD 放大（UltimateSDUpscale）参数：模型名 + 倍率 / 步数 / 降噪 / 分块模式 / 分块尺寸。
+         * 默认值对齐常用 turbo 配置：放大 2x、4 步、denoise 0.14、Linear 分块；
+         * cfg / 采样器 / 调度器不单独配，编译时沿用主采样（与主图同一档 turbo 参数）。
+         * 模型名：ctx 覆盖 > 节点 model（兼容三个键名），空白抛中文错误并给示例文件名。
+         */
         private void resolveUpscale() throws WorkflowException {
             String model = ctx.hasUpscaleModelNameOverride() ? ctx.getUpscaleModelName()
                 : upscaleNode.optStringParam("model", "modelName", "upscaleModel");
@@ -523,6 +534,37 @@ public final class WorkflowCompiler {
                     + "（例如 4x-AnimeSharp.safetensors）或 CompileContext.upscaleModelName");
             }
             upscaleModelName = model.trim();
+
+            // ── 倍率 / 步数 / 降噪 / 分块模式：节点 params 可覆盖，缺省用常用 turbo 配置 ──
+            Double by = upscaleNode.optDoubleParam("upscaleBy", "by", "upscale_by");
+            upscaleBy = by == null ? 2.0 : by;
+            checkRange("SD 放大倍率（upscaleBy）", upscaleBy, 0.05, 4.0);
+            Integer st = upscaleNode.optIntParam("steps");
+            upscaleSteps = st == null ? 4 : st;
+            checkIntRange("SD 放大重绘步数（steps）", upscaleSteps, 1, 10000);
+            Double dn = upscaleNode.optDoubleParam("denoise");
+            upscaleDenoise = dn == null ? 0.14 : dn;
+            checkRange("SD 放大重绘降噪（denoise）", upscaleDenoise, 0.0, 1.0);
+            String mode = upscaleNode.optStringParam("modeType", "mode_type");
+            upscaleModeType = mode == null || mode.isBlank() ? "Linear" : mode.trim();
+            if (!upscaleModeType.equals("Linear") && !upscaleModeType.equals("Chess")
+                    && !upscaleModeType.equals("None")) {
+                throw new WorkflowException("upscale_model 的 modeType 只支持 Linear / Chess / None，当前是："
+                    + upscaleModeType);
+            }
+
+            // ── 分块尺寸：显式参数优先；缺省按常用 V9 工作流的 min(1536, max(512, 原图边长)) 自动算 ──
+            // 原图尺寸只有 txt2img 编译期已知（width/height）；img2img 不知道底图大小，用 guide 512 兜底。
+            int guideSize = 512; // 引导尺寸（下限）
+            int maxSize = 1536;  // 分块上限
+            Integer tw = upscaleNode.optIntParam("tileWidth", "tile_width");
+            Integer th = upscaleNode.optIntParam("tileHeight", "tile_height");
+            int baseW = starterType == NodeType.TXT2IMG ? width : guideSize;
+            int baseH = starterType == NodeType.TXT2IMG ? height : guideSize;
+            upscaleTileWidth = tw == null ? Math.min(maxSize, Math.max(guideSize, baseW)) : tw;
+            upscaleTileHeight = th == null ? Math.min(maxSize, Math.max(guideSize, baseH)) : th;
+            checkIntRange("SD 放大分块宽（tileWidth）", upscaleTileWidth, 64, 8192);
+            checkIntRange("SD 放大分块高（tileHeight）", upscaleTileHeight, 64, 8192);
         }
 
         /**
@@ -694,7 +736,7 @@ public final class WorkflowCompiler {
          * 按固定顺序拼出 ComfyUI API JSON：
          *   隐式 AnimaBase（UNETLoader → LoRA 链 → CFGZeroStar；CLIPLoader → LoRA 链；VAELoader）
          *   → 正/负 CLIPTextEncode → 起点（EmptyLatentImage / LoadImage + VAEEncode）
-         *   → KSampler → VAEDecode → [FaceDetailer] → [ImageUpscaleWithModel]
+         *   → KSampler → VAEDecode → [FaceDetailer] → [UltimateSDUpscale（SD 放大 + 重绘）]
          *   → [CR Simple Image Compare] → 启用的 SaveImage / PreviewImage。
          * 每个 add(...) 的 key 就是输出 JSON 里的节点 id，inputs 里用 ref(id, slot) 连线。
          * 核心手法：modelSource/clipSource/imageSource 三个「游标」变量记当前链尾，
@@ -822,13 +864,39 @@ public final class WorkflowCompiler {
                 imageSource = "adetailer_face_detailer"; // IMAGE 游标挪到修复输出（槽 0 = 修复后的图）
             }
 
-            // ── 第 8 步（可选）：放大——UpscaleModelLoader → ImageUpscaleWithModel。──
+            // ── 第 8 步（可选）：SD 放大 + 重绘——UpscaleModelLoader → UltimateSDUpscale。──
+            // 先按放大模型放大，再分块做低降噪 SD 重绘补细节（纯 ImageUpscaleWithModel 只放大不重绘）。
+            // 默认沿用常用 turbo 配置：2x / 4 步 / denoise 0.14；cfg、采样器、调度器跟随主采样。
+            // 分块宽度/高度已按 min(1536, max(512, 原图边长)) 在 resolveUpscale 里算好。
             if (upscaleNode != null) {
                 add(api, "upscale_loader", "UpscaleModelLoader", inputs(
                     "model_name", upscaleModelName));
-                add(api, "upscale_apply", "ImageUpscaleWithModel", inputs(
+                add(api, "upscale_apply", "UltimateSDUpscale", inputs(
+                    "image", ref(imageSource, 0),        // 接当前链尾：VAEDecode 或 FaceDetailer 的输出
+                    "model", ref(samplingModel, 0),      // 主模型（CFGZeroStar 之后）：重绘用的就是它
+                    "positive", ref(posId, 0),           // 主正向条件
+                    "negative", ref(negId, 0),           // 主负向条件
+                    "vae", ref("vae", 0),
+                    "upscale_by", upscaleBy,
+                    "seed", seed,
+                    "steps", upscaleSteps,
+                    "cfg", cfg,                          // 跟随主采样（turbo 档一般是 1）
+                    "sampler_name", sampler,
+                    "scheduler", scheduler,
+                    "denoise", upscaleDenoise,
                     "upscale_model", ref("upscale_loader", 0),
-                    "image", ref(imageSource, 0))); // 接当前链尾：可能是 VAEDecode 也可能是 FaceDetailer
+                    "mode_type", upscaleModeType,
+                    "tile_width", upscaleTileWidth,
+                    "tile_height", upscaleTileHeight,
+                    "mask_blur", 16,                     // 以下为常用 V9 工作流的分块/接缝参数
+                    "tile_padding", 64,
+                    "seam_fix_mode", "Half Tile + Intersections",
+                    "seam_fix_denoise", 0.42,
+                    "seam_fix_width", 64,
+                    "seam_fix_mask_blur", 16,
+                    "seam_fix_padding", 32,
+                    "force_uniform_tiles", true,
+                    "tiled_decode", false));
                 imageSource = "upscale_apply";
             }
 

@@ -346,9 +346,10 @@ public class MainFrame extends JFrame {
         txt2imgItem.addActionListener(e -> restoreTxt2Img());
         workflowMenu.add(txt2imgItem);
         workflowMenu.addSeparator();
-        JCheckBoxMenuItem enhanceItem = new JCheckBoxMenuItem("模型放大 2x + 对比合成（演示）");
+        JCheckBoxMenuItem enhanceItem = new JCheckBoxMenuItem("SD 放大 2x + 对比合成（演示）");
         enhanceItem.setSelected(isUpscaleCompareEnabled()); // 勾选状态从节点图现状读，保证菜单和实际一致
-        enhanceItem.setToolTipText("在内存里启用 upscale_model 与 compare_image；提交时产物会是并排对比图（需要 Comfyroll 扩展）");
+        enhanceItem.setToolTipText("在内存里启用 upscale_model（UltimateSDUpscale：放大 2x + 低降噪重绘补细节）与 compare_image；"
+            + "提交时产物会是并排对比图（需要 UltimateSDUpscale、Comfyroll 扩展）");
         enhanceItem.addActionListener(e -> {
             // 勾/取消瞬间触发：切换失败（缺节点/缺模型）就把勾选状态拨回去，界面不撒谎
             if (!toggleUpscaleCompare(enhanceItem.isSelected())) {
@@ -1337,8 +1338,8 @@ public class MainFrame extends JFrame {
 
     /**
      * 演示开关（只在内存里改，不直接写 JSON）：
-     * 启用「模型放大 2x」+「对比合成」后，提交会走 UpscaleModelLoader → CR Simple Image Compare → SaveImage，
-     * 产物是一张前后并排对比图。关闭时恢复默认链，不改其他节点。
+     * 启用「SD 放大 2x」+「对比合成」后，提交会走 UpscaleModelLoader → UltimateSDUpscale（放大 2x 后再低降噪重绘补细节）
+     * → CR Simple Image Compare → SaveImage，产物是一张前后并排对比图。关闭时恢复默认链，不改其他节点。
      * 菜单勾选框触发；返回 false = 切换失败（图未加载/缺节点/缺放大模型），调用方据此把勾选拨回去。
      */
     private boolean toggleUpscaleCompare(boolean on) {
@@ -1367,16 +1368,25 @@ public class MainFrame extends JFrame {
             var upscales = modelCatalog.get(ModelKind.UPSCALE);
             if (upscales.isEmpty()) {
                 JOptionPane.showMessageDialog(this,
-                    "本地模型库没有放大模型（upscale_models/）。先放一个 2x 模型并在「模型 → 本地模型库」刷新。",
+                    "本地模型库没有放大模型（upscale_models/）。先放一个放大模型（如 4x_foolhardy_Remacri.pth）并在「模型 → 本地模型库」刷新。",
                     "工作流", JOptionPane.WARNING_MESSAGE);
                 return false;
             }
-            // 选模型策略：名字含 "2x" 的优先（演示语义就是 2 倍放大），都没有就拿第一个兜底
+            // 选模型策略：优先常用 4x_foolhardy_Remacri.pth；都没有就退 4x 模型，再没有拿第一个兜底。
+            // 目标倍率由 UltimateSDUpscale 的 upscale_by=2 决定，跟放大模型自身倍率（2x/4x）无关。
             String chosen = null;
             for (var entry : upscales) {
-                if (entry.getName().toLowerCase().contains("2x")) {
+                if (entry.getName().toLowerCase().contains("remacri")) {
                     chosen = entry.getName();
                     break;
+                }
+            }
+            if (chosen == null) {
+                for (var entry : upscales) {
+                    if (entry.getName().toLowerCase().contains("4x")) {
+                        chosen = entry.getName();
+                        break;
+                    }
                 }
             }
             if (chosen == null) {
@@ -1386,11 +1396,11 @@ public class MainFrame extends JFrame {
             upscaleNode.setParam("model", chosen);
             compareNode.setEnabled(true);
             compareNode.setParam("mode", "before_vs_after"); // 对比模式：原图 vs 放大后并排
-            showMessage("已启用：模型放大（" + chosen + "）+ 对比合成。提交/编译预览时生效（产物为并排对比图）");
+            showMessage("已启用：SD 放大 2x（" + chosen + " + 低降噪重绘）+ 对比合成。提交/编译预览时生效（产物为并排对比图）");
         } else {
             upscaleNode.setEnabled(false);
             compareNode.setEnabled(false);
-            showMessage("已关闭：模型放大与对比合成（恢复默认文生图链）");
+            showMessage("已关闭：SD 放大与对比合成（恢复默认文生图链）");
         }
         return true;
     }

@@ -117,8 +117,9 @@ public final class WorkflowSelfTest {
         // ── 组⑦ 扩展节点：img2img / upscale / adetailer 的正向接线与报错，及串联顺序 ──
         test("img2img：LoadImage → VAEEncode → KSampler(denoise) → VAEDecode", WorkflowSelfTest::testImg2Img);
         test("img2img：ctx 覆盖 imageName/denoise，缺图与非法 denoise 报错", WorkflowSelfTest::testImg2ImgErrors);
-        test("upscale_model：UpscaleModelLoader → ImageUpscaleWithModel → sinks", WorkflowSelfTest::testUpscale);
+        test("upscale_model：UpscaleModelLoader → UltimateSDUpscale（SD 放大+重绘）→ sinks", WorkflowSelfTest::testUpscale);
         test("upscale_model：ctx 覆盖模型名、缺模型名报错", WorkflowSelfTest::testUpscaleErrors);
+        test("upscale_model：倍率/步数/降噪/分块参数覆盖与越界报错", WorkflowSelfTest::testUpscaleParams);
         test("adetailer：FaceDetailer 真实必需输入与接线", WorkflowSelfTest::testAdetailer);
         test("adetailer：可选独立 positive 提示词编码", WorkflowSelfTest::testAdetailerPrompts);
         test("adetailer：检测模型来自节点或 ctx，缺失报错", WorkflowSelfTest::testAdetailerModel);
@@ -822,8 +823,10 @@ public final class WorkflowSelfTest {
     }
 
     /**
-     * 组⑦-3：upscale 正向。启用节点并给模型名后产出 UpscaleModelLoader +
-     * ImageUpscaleWithModel 两节点，放大接 VAEDecode，双 sink 改接放大输出。
+     * 组⑦-3：upscale 正向（SD 放大 = UltimateSDUpscale）。启用节点并给模型名后产出
+     * UpscaleModelLoader + UltimateSDUpscale 两节点：图像接上一级 IMAGE、模型/正负条件/VAE
+     * 接主链，默认参数为常用 turbo 档（2x / 4 步 / denoise 0.14 / cfg 与采样器跟随主采样），
+     * 双 sink 改接放大输出。
      */
     private static void testUpscale() throws Exception {
         WorkflowGraph g = defaultGraph();
@@ -832,12 +835,32 @@ public final class WorkflowSelfTest {
         up.setParam("model", "4x-AnimeSharp.safetensors");
         Map<String, Object> api = WorkflowCompiler.compile(g, baseCtx());
         expect(classNodes(api, "UpscaleModelLoader").size() == 1, "应产出 1 个 UpscaleModelLoader");
-        expect(classNodes(api, "ImageUpscaleWithModel").size() == 1, "应产出 1 个 ImageUpscaleWithModel");
+        expect(classNodes(api, "UltimateSDUpscale").size() == 1, "应产出 1 个 UltimateSDUpscale");
+        expect(classNodes(api, "ImageUpscaleWithModel").isEmpty(), "不应再产出纯放大的 ImageUpscaleWithModel");
         expect("4x-AnimeSharp.safetensors".equals(inputs(api, "upscale_loader").get("model_name")),
             "UpscaleModelLoader.model_name");
         Map<String, Object> upIn = inputs(api, "upscale_apply");
-        expectRef(upIn.get("upscale_model"), "upscale_loader", 0, "ImageUpscaleWithModel.upscale_model");
-        expectRef(upIn.get("image"), "vae_decode", 0, "ImageUpscaleWithModel.image 应接前一级 IMAGE");
+        expectRef(upIn.get("upscale_model"), "upscale_loader", 0, "UltimateSDUpscale.upscale_model");
+        expectRef(upIn.get("image"), "vae_decode", 0, "UltimateSDUpscale.image 应接前一级 IMAGE");
+        expectRef(upIn.get("model"), "cfg_zero", 0, "UltimateSDUpscale.model 应接主采样模型");
+        expectRef(upIn.get("positive"), "pos_encode", 0, "UltimateSDUpscale.positive");
+        expectRef(upIn.get("negative"), "neg_encode", 0, "UltimateSDUpscale.negative");
+        expectRef(upIn.get("vae"), "vae", 0, "UltimateSDUpscale.vae");
+        expectInt(upIn.get("upscale_by"), 2, "默认 upscale_by=2");
+        expectInt(upIn.get("steps"), 4, "默认重绘 steps=4");
+        expectDouble(upIn.get("denoise"), 0.14, "默认重绘 denoise=0.14");
+        expectInt(upIn.get("cfg"), 1, "cfg 跟随主采样（默认 1.0）");
+        expect("er_sde".equals(upIn.get("sampler_name")), "sampler_name 跟随主采样：" + upIn.get("sampler_name"));
+        expect("simple".equals(upIn.get("scheduler")), "scheduler 跟随主采样：" + upIn.get("scheduler"));
+        expect("Linear".equals(upIn.get("mode_type")), "默认分块模式 Linear");
+        expectInt(upIn.get("tile_width"), 832, "默认分块宽 = 主图宽 832");
+        expectInt(upIn.get("tile_height"), 1216, "默认分块高 = 主图高 1216");
+        expectInt(upIn.get("mask_blur"), 16, "mask_blur");
+        expectInt(upIn.get("tile_padding"), 64, "tile_padding");
+        expect("Half Tile + Intersections".equals(upIn.get("seam_fix_mode")), "seam_fix_mode");
+        expectDouble(upIn.get("seam_fix_denoise"), 0.42, "seam_fix_denoise");
+        expect(Boolean.TRUE.equals(upIn.get("force_uniform_tiles")), "force_uniform_tiles=true");
+        expect(Boolean.FALSE.equals(upIn.get("tiled_decode")), "tiled_decode=false");
         expectRef(inputs(api, "save_image").get("images"), "upscale_apply", 0, "SaveImage 应接放大后的图");
         expectRef(inputs(api, "preview_image").get("images"), "upscale_apply", 0, "PreviewImage 应接放大后的图");
         WorkflowValidator.validate(g, baseCtx());
@@ -869,6 +892,42 @@ public final class WorkflowSelfTest {
         expect("4x-node.pth".equals(inputs(nodeApi, "upscale_loader").get("model_name")),
             "ctx 未覆盖时应取节点 model");
         WorkflowValidator.validate(g);
+    }
+
+    /**
+     * 组⑦-4b：SD 放大参数覆盖与校验。节点 params 可改 upscaleBy / steps / denoise /
+     * modeType / tileWidth / tileHeight；越界或非法枚举编译期抛中文错误。
+     */
+    private static void testUpscaleParams() throws Exception {
+        WorkflowGraph g = defaultGraph();
+        WorkflowNode up = g.findNode("upscale");
+        up.setEnabled(true);
+        up.setParam("model", "4x-AnimeSharp.safetensors");
+        up.setParam("upscaleBy", 1.5);
+        up.setParam("steps", 8);
+        up.setParam("denoise", 0.25);
+        up.setParam("modeType", "Chess");
+        up.setParam("tileWidth", 1024);
+        up.setParam("tileHeight", 768);
+        Map<String, Object> api = WorkflowCompiler.compile(g, baseCtx());
+        Map<String, Object> upIn = inputs(api, "upscale_apply");
+        expectDouble(upIn.get("upscale_by"), 1.5, "upscale_by 覆盖");
+        expectInt(upIn.get("steps"), 8, "SD 重绘 steps 覆盖");
+        expectDouble(upIn.get("denoise"), 0.25, "SD 重绘 denoise 覆盖");
+        expect("Chess".equals(upIn.get("mode_type")), "mode_type 覆盖");
+        expectInt(upIn.get("tile_width"), 1024, "tile_width 覆盖");
+        expectInt(upIn.get("tile_height"), 768, "tile_height 覆盖");
+
+        up.setParam("denoise", 1.5);
+        WorkflowException ex = expectWorkflowError("denoise 越界应报错",
+            () -> WorkflowCompiler.compile(g, baseCtx()));
+        expect(ex.getMessage().contains("denoise"), "应提示 denoise 越界：" + ex.getMessage());
+
+        g.findNode("upscale").setParam("denoise", 0.14);
+        g.findNode("upscale").setParam("modeType", "Diagonal");
+        WorkflowException ex2 = expectWorkflowError("modeType 非法应报错",
+            () -> WorkflowCompiler.compile(g, baseCtx()));
+        expect(ex2.getMessage().contains("modeType"), "应提示 modeType 非法：" + ex2.getMessage());
     }
 
     /**
@@ -991,7 +1050,7 @@ public final class WorkflowSelfTest {
 
     /**
      * 组⑦-8：adetailer + upscale 串联顺序。同时启用两者时 IMAGE 链必须是
-     * VAEDecode → FaceDetailer → ImageUpscaleWithModel → sinks（先修脸再放大，
+     * VAEDecode → FaceDetailer → UltimateSDUpscale → sinks（先修脸再放大，
      * 顺序反了会把修复瑕疵一起放大）——验证 buildApi 的游标传递顺序。
      */
     private static void testDetailerThenUpscale() throws Exception {
@@ -1006,7 +1065,9 @@ public final class WorkflowSelfTest {
         expectRef(inputs(api, "adetailer_face_detailer").get("image"), "vae_decode", 0,
             "FaceDetailer.image 应接 starter 的 VAEDecode");
         expectRef(inputs(api, "upscale_apply").get("image"), "adetailer_face_detailer", 0,
-            "ImageUpscaleWithModel.image 应接 FaceDetailer 输出 0");
+            "UltimateSDUpscale.image 应接 FaceDetailer 输出 0");
+        expectRef(inputs(api, "upscale_apply").get("model"), "cfg_zero", 0,
+            "UltimateSDUpscale.model 应接主采样模型");
         expectRef(inputs(api, "save_image").get("images"), "upscale_apply", 0, "SaveImage 应接放大后的图");
         expectRef(inputs(api, "preview_image").get("images"), "upscale_apply", 0, "PreviewImage 应接放大后的图");
         WorkflowValidator.validate(g, baseCtx());

@@ -70,7 +70,10 @@
       "type": "upscale_model",
       "enabled": false,
       "params": {
-        "model": ""
+        "model": "",
+        "upscaleBy": 2,
+        "steps": 4,
+        "denoise": 0.14
       }
     },
     {
