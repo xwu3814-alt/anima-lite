@@ -11,12 +11,26 @@ import javax.swing.JEditorPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
-/** 使用引导（GUI）：第一次用的人照着三步走。内容与 docs/角色库模块-功能说明与实现思路.md 对应。 */
+/**
+ * ═══ 模块 11 · 界面 ═══
+ *
+ * 【一句话】使用引导对话框：把「三步出图 + 各功能入口 + 常见问题」写成一段 HTML，
+ *           用模态窗口展示给第一次使用的人看。
+ * 【主流程位置】MainFrame 菜单「帮助 → 使用引导」调 show()；纯展示组件，
+ *              不调用任何业务服务（模块 4/5/6），也不产生数据。
+ * 【课程知识点】JDialog 模态对话框（构造第三参 true）、JEditorPane 渲染 HTML、
+ *              JScrollPane 滚动容器、BorderLayout 分区布局、Lambda 监听器。
+ * 【建议读法】先看 show()（十几行搭出一个完整对话框的套路），再扫一眼 HTML
+ *              常量了解引导内容本身——内容与 docs/角色库模块-功能说明与实现思路.md 对应。
+ */
 public final class GuideDialog {
 
     private GuideDialog() {
+        // 私有构造：本类只有静态方法 show()，不允许被 new（工具类惯例）。
     }
 
+    // 引导正文：一整段 HTML 字符串。JEditorPane 支持 text/html，能直接渲染标题/列表/加粗，
+    // 比堆几十个 JLabel 省事；字体指定微软雅黑保证中文显示效果。
     private static final String HTML =
         "<html><body style='font-family:Microsoft YaHei;font-size:12px;margin:8px'>"
         + "<h2>AnimaLite 使用引导</h2>"
@@ -71,25 +85,36 @@ public final class GuideDialog {
         + "<code>docs/角色库模块-功能说明与实现思路.md</code>、<code>docs/整体设计-节点化工作流.md</code>。</p>"
         + "</body></html>";
 
+    /**
+     * 弹出模态使用引导窗口，阻塞直到用户点「知道了」。
+     * 调用方：MainFrame 的「帮助 → 使用引导」菜单项。
+     * @param owner 父窗口（主窗口），用于居中定位和模态阻塞范围
+     */
     public static void show(Frame owner) {
+        // ── 第 1 步：建模态对话框 ──
+        // JDialog 第三个参数 true = modal：setVisible(true) 会阻塞调用线程，
+        // 且用户必须先关掉它才能操作父窗口——「看完引导再干活」的交互就靠这个。
         JDialog dialog = new JDialog(owner, "AnimaLite 使用引导", true);
+        // JEditorPane 指定 MIME 类型 text/html，直接把 HTML 常量渲染成富文本。
         JEditorPane pane = new JEditorPane("text/html", HTML);
-        pane.setEditable(false);
-        pane.setCaretPosition(0);
-        JScrollPane scroll = new JScrollPane(pane);
-        scroll.setPreferredSize(new Dimension(760, 560));
-        scroll.setBorder(BorderFactory.createEmptyBorder());
+        pane.setEditable(false);      // 只读：引导是给人看的，不是编辑器
+        pane.setCaretPosition(0);     // 渲染后光标默认在文末，拨回开头让用户从头看
+        JScrollPane scroll = new JScrollPane(pane); // 内容比窗口高，套滚动面板
+        scroll.setPreferredSize(new Dimension(760, 560)); // 首选尺寸：pack() 按它算窗口大小
+        scroll.setBorder(BorderFactory.createEmptyBorder()); // 去掉滚动面板默认的凸起边框
 
+        // ── 第 2 步：底部「知道了」按钮 ──
         JButton close = new JButton("知道了");
-        close.addActionListener(e -> dialog.dispose());
-        JPanel bottom = new JPanel();
+        close.addActionListener(e -> dialog.dispose()); // Lambda 监听器：dispose 释放窗口并解除模态阻塞
+        JPanel bottom = new JPanel(); // FlowLayout 默认居中，正好放一个按钮
         bottom.add(close);
 
+        // ── 第 3 步：BorderLayout 组装并显示 ──
         dialog.setLayout(new BorderLayout());
-        dialog.add(scroll, BorderLayout.CENTER);
-        dialog.add(bottom, BorderLayout.SOUTH);
-        dialog.pack();
-        dialog.setLocationRelativeTo(owner);
-        dialog.setVisible(true);
+        dialog.add(scroll, BorderLayout.CENTER); // 中部：可滚动的引导正文
+        dialog.add(bottom, BorderLayout.SOUTH);  // 底部：关闭按钮
+        dialog.pack();                            // 按组件首选尺寸收紧窗口
+        dialog.setLocationRelativeTo(owner);      // 相对父窗口居中
+        dialog.setVisible(true);                  // 模态显示：这一行会阻塞，直到 dispose 才返回
     }
 }

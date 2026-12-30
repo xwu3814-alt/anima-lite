@@ -5,7 +5,19 @@ import animlite.model.ModelEntry;
 import java.util.List;
 
 /**
- * 一次模型扫描相对上一次成功快照的差异（不可变）。
+ * ═══ 模块 9 · 词库与润色 ═══
+ *
+ * 【一句话】一次本地模型扫描相对上一次成功快照的差异报告（不可变）：新增/删除/变更三类
+ *           条目清单 + before/after 对照 + 失败原因，「没变化」和「扫描失败」是两种明确区分的状态。
+ * 【主流程位置】上游：LocalModelCatalog（模块 2 本地模型目录）扫描后构造它；
+ *              下游：模型管理界面按 hasChanges()/isFailed() 决定提示「有 N 项变化」还是「扫描失败」。
+ *              （本类属模型扫描链路，随本次注释批次一并覆盖。）
+ * 【课程知识点】不可变值对象（final 字段 + List.copyOf）、静态工厂（empty/failed）、
+ *              嵌套静态类（Modification 对照对）、失败与空结果的语义区分。
+ * 【建议读法】先看类 javadoc 的五个字段语义，再看 empty()/failed() 两个工厂，
+ *              然后 hasChanges()/isFailed() 的判定，getter 一组扫过即可。
+ *
+ * <p>一次模型扫描相对上一次成功快照的差异（不可变）。</p>
  *
  * <ul>
  *   <li>{@link #getAdded()}：新出现的模型条目（kind + 模型名以前没有）。</li>
@@ -15,18 +27,23 @@ import java.util.List;
  *   <li>{@link #getError()}：扫描失败时的中文错误信息；成功为 null。</li>
  * </ul>
  *
- * 扫描失败（I/O 异常）不是「有变化」：此时 added/removed/changed 均为空，
- * {@link #hasChanges()} 为 false，{@link #isFailed()} 为 true。
+ * <p>扫描失败（I/O 异常）不是「有变化」：此时 added/removed/changed 均为空，
+ * {@link #hasChanges()} 为 false，{@link #isFailed()} 为 true。</p>
  */
 public final class ChangeSummary {
 
-    private final long scanTime;
-    private final List<ModelEntry> added;
-    private final List<ModelEntry> removed;
-    private final List<ModelEntry> changed;
-    private final List<Modification> modifications;
-    private final String error;
+    // ── 全部 final：构造后不可变；列表一律防御性拷贝成不可变列表 ──
+    private final long scanTime;                    // 本次扫描完成时刻（epoch 毫秒）
+    private final List<ModelEntry> added;           // 新增条目
+    private final List<ModelEntry> removed;         // 删除条目
+    private final List<ModelEntry> changed;         // 变更后的新条目（变更前在 modifications 里）
+    private final List<Modification> modifications; // 与 changed 同序的 before/after 对照
+    private final String error;                     // 失败原因；成功为 null（注意不是空串）
 
+    /**
+     * 全参构造：调用方是 LocalModelCatalog 的扫描逻辑及下面两个静态工厂。
+     * 四个列表 null 归一为空列表并 List.copyOf（外部后续改原列表不影响本对象）。
+     */
     public ChangeSummary(long scanTime, List<ModelEntry> added, List<ModelEntry> removed,
                          List<ModelEntry> changed, List<Modification> modifications, String error) {
         this.scanTime = scanTime;
@@ -44,6 +61,7 @@ public final class ChangeSummary {
 
     /** 扫描失败的差异：没有任何变化列表，只有 error。 */
     public static ChangeSummary failed(long scanTime, String error) {
+        // 空白原因兜底成「未知错误」，保证 isFailed() 语义（error != null）成立
         String message = error == null || error.isBlank() ? "未知错误" : error;
         return new ChangeSummary(scanTime, List.of(), List.of(), List.of(), List.of(), message);
     }
@@ -53,10 +71,14 @@ public final class ChangeSummary {
         return scanTime;
     }
 
+    // ── 只读 getter 一组：各差异清单原样返回（已是不可变列表，直接给引用安全）──
+
+    /** 新增的模型条目。 */
     public List<ModelEntry> getAdded() {
         return added;
     }
 
+    /** 消失的模型条目。 */
     public List<ModelEntry> getRemoved() {
         return removed;
     }
@@ -71,14 +93,17 @@ public final class ChangeSummary {
         return modifications;
     }
 
+    /** 新增条数。 */
     public int getAddedCount() {
         return added.size();
     }
 
+    /** 删除条数。 */
     public int getRemovedCount() {
         return removed.size();
     }
 
+    /** 变更条数。 */
     public int getChangedCount() {
         return changed.size();
     }
@@ -98,10 +123,12 @@ public final class ChangeSummary {
         return error != null;
     }
 
+    /** 失败原因（成功为 null）。 */
     public String getError() {
         return error;
     }
 
+    /** 日志友好的一行摘要：失败只报原因，成功报三类条数。 */
     @Override
     public String toString() {
         if (error != null) {
@@ -115,22 +142,26 @@ public final class ChangeSummary {
 
     /** 同一路径条目的变化前后对照。 */
     public static final class Modification {
-        private final ModelEntry before;
-        private final ModelEntry after;
+        private final ModelEntry before; // 上一次快照里的旧条目
+        private final ModelEntry after;  // 本次扫描的新条目（size/mtime 已变）
 
+        /** 由扫描逻辑在发现同路径条目属性变化时构造，与 changed 列表同序追加。 */
         public Modification(ModelEntry before, ModelEntry after) {
             this.before = before;
             this.after = after;
         }
 
+        /** 变更前条目。 */
         public ModelEntry getBefore() {
             return before;
         }
 
+        /** 变更后条目。 */
         public ModelEntry getAfter() {
             return after;
         }
 
+        /** 「旧 -> 新」一行对照，日志/调试用。 */
         @Override
         public String toString() {
             return String.valueOf(before) + " -> " + after;
