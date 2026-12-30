@@ -707,6 +707,7 @@ public class MainFrame extends JFrame {
         styleField(extraTagsField);
         extraRow.add(extraTagsField, BorderLayout.CENTER);
         polishButton.setToolTipText("调用 LLM 把中文/英文草稿润色成英文标签建议（只改创作词，不自动提交）");
+        polishButton.addActionListener(e -> openPolishDialog()); // 绑定按钮 → 润色对话框
         extraRow.add(polishButton, BorderLayout.EAST);
 
         // 第四行：补充负面词输入框（提示词库「加入负面」也写这里）

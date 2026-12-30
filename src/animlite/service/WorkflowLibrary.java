@@ -102,7 +102,8 @@ public class WorkflowLibrary {
             for (Path file : files) {
                 try {
                     String text = Files.readString(file, StandardCharsets.UTF_8);
-                    String name = file.getFileName().toString().replace(".json", "");
+                    String fileName = file.getFileName().toString();
+                    String name = fileName.substring(0, fileName.length() - ".json".length()); // 只去末尾后缀，不误删文件名中间的 ".json"
                     specs.put(name, new Spec(name, file, text));
                 } catch (IOException e) {
                     Log.warn("读取工作流失败 %s：%s", file.getFileName(), e.getMessage());

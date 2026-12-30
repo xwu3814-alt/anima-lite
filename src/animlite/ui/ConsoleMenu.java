@@ -277,9 +277,9 @@ public class ConsoleMenu {
         System.out.println("   场景/光照/动作等创作层在 GUI 的「创作词」里写，不再有场景预设；");
         System.out.println("4. 角色库快照在 data/library/characters.json（只读，随项目提供）；");
         System.out.println("   想加角色 → 在 GUI 点「采集新角色（自动整理并入库）…」（联网查 Danbooru）或「手动新增角色…」（不联网）。");
-        System.out.println("6. 后端为 Mock(离线占位) 时只会生成占位图——这是故意让无显卡环境也能演示；");
+        System.out.println("5. 后端为 Mock(离线占位) 时只会生成占位图——这是故意让无显卡环境也能演示；");
         System.out.println("   真实出图需要启动 ComfyUI（默认 127.0.0.1:8188）后用 run.bat 在线运行。");
-        System.out.println("7. 采集/快照/refcard 的详细设计见 docs/角色库模块-功能说明与实现思路.md。");
+        System.out.println("6. 采集/快照/refcard 的详细设计见 docs/角色库模块-功能说明与实现思路.md。");
         System.out.println("==========================================");
     }
 

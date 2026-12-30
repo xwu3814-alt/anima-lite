@@ -134,9 +134,9 @@ public class CharacterRepository {
      * 加载一个目录下所有 .json（本地采集卡 / 自定义卡）；单个文件坏掉只跳过并告警，不影响其它卡片。
      * 调用方：reload()（data/cards）、loadAll()（兼容入口）。
      * 文件按文件名排序后加载 → 本地卡顺序稳定；与快照同 id 的卡被跳过（快照优先）。
-     * 注意：逐文件只 catch CardParseException；fromJson 里若抛出其它 RuntimeException
-     * （如 params 数字字符串非法时 Json 助手抛的 NumberFormatException）会向上传播，
-     * 与 loadLibrary 逐条兼收 RuntimeException 的容错不对称。
+     * 容错：逐文件同时 catch CardParseException 与 RuntimeException——fromJson 里的数值解析等
+     * 也可能抛其它运行时异常（如 params 数字字符串非法时 Json 助手抛的 NumberFormatException）；
+     * 与 loadLibrary 一样「坏一个跳一个」，不让单张坏卡打断整个启动。
      */
     private void loadFolder(Path dir) {
         if (!Files.isDirectory(dir)) {
@@ -159,8 +159,8 @@ public class CharacterRepository {
                         continue;
                     }
                     cards.put(card.getId(), card);
-                } catch (CardParseException e) {
-                    skipped++; // 单文件坏不致命：跳过继续下一个
+                } catch (CardParseException | RuntimeException e) {
+                    skipped++; // 单文件坏不致命：跳过继续下一个（含数值解析等运行时异常）
                     Log.warn("跳过损坏的角色卡 %s：%s", file.getFileName(), e.getMessage());
                 }
             }

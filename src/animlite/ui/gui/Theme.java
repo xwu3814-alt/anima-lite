@@ -312,8 +312,9 @@ public final class Theme {
                 g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, 10, 10));
             }
             g2.dispose();
-            if (!isEnabled() && kind == Kind.PRIMARY) {
-                setForeground(new Color(0xF1F5F9)); // 禁用主按钮：文字也调浅，整体「灰掉」
+            if (kind == Kind.PRIMARY) {
+                // 主按钮文字色随启停切换：禁用调浅；重新启用要恢复白色，否则会一直停在浅色
+                setForeground(isEnabled() ? Color.WHITE : new Color(0xF1F5F9));
             }
             super.paintComponent(g); // 文字/图标仍由 JButton 原逻辑绘制
         }
