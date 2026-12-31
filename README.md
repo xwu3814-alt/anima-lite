@@ -2,7 +2,7 @@
 
 > 角色库驱动的出图任务管理器（Java SE 课程作品）
 >
-> **2026-12 改版**：角色数据改为 **角色库快照**（只读，214 张 base 卡 + 3 张旧自定义卡）；
+> **2026-12 改版**：角色数据改为 **角色库快照**（只读，185 张 base 卡 + 3 张旧自定义卡（原 214 张中已按来源标注筛除 29 张 loli 角色））；
 > 增加 **采集新角色**（Java 本地轻量采集：Danbooru + 可选 LLM）、**refcard（角色参考卡）**、**使用引导** 与 **创作词**。
 > **2026-12-24 已落地**：LLM 提示词润色、本地提示词库（904 条，其中 551 条带中文/英文 description）、
 > 本地模型扫描（20 秒刷新）、节点工作流（节点图 → 编译 → ComfyUI，已用新链路真实出图）、
@@ -68,8 +68,8 @@ AnimaLite/
 ├─ tools/extensions.json + setup_extensions.js  ComfyUI 扩展清单与检查/安装脚本
 ├─ data/settings.example.json              comfyRoot / comfyUrl / llm 示例
 ├─ data/
-│  ├─ library/characters.json             角色库快照（214 张 base 卡，只读）
-│  ├─ previews/*.jpg                      角色 standard 预览缩略图（208 张，246×360，4.4MB）
+│  ├─ library/characters.json             角色库快照（185 张 base 卡，只读）
+│  ├─ previews/*.jpg                      角色 standard 预览缩略图（179 张，246×360，约 3.8MB）
 │  ├─ prompt_library/{seed,library}.json  本地提示词库（904 条，中文优先；.bak 运行时生成）
 │  ├─ workflow_defs/anima_default.json    节点工作流定义（animlite.workflow.v1）
 │  ├─ workflows/anima_basic.json          旧 API 模板，仅作编译等价性对照
@@ -123,8 +123,8 @@ run.bat --polish="紫色长发，暖光，看向观众"   :: 命令行真调一�
 
 **数据文件随仓库提供，不需要另外生成：**
 
-- `data/library/characters.json`：角色库快照，214 张 base 卡（只读）。
-- `data/previews/*.jpg`：208 张标准预览，最长边 360；命名 `work__slug__base.jpg`，对应 `CharacterCard.id` 里的
+- `data/library/characters.json`：角色库快照，185 张 base 卡（只读；原 214 张中已筛除 29 张 loli 角色）。
+- `data/previews/*.jpg`：179 张标准预览，最长边 360；命名 `work__slug__base.jpg`，对应 `CharacterCard.id` 里的
   `/` → `__`。没有预览的 6 个角色在界面显示「暂无预览」。Java 侧按选中角色**按需加载**，点击缩略图看大图。
 - `data/prompt_library/seed.json`：提示词库种子（904 条）。
 
@@ -308,7 +308,7 @@ LoRA 名字用本地扫描给出的 ComfyUI 相对名（本机 330 个可选）�
 
 ### 图片预览与对比
 
-- **角色标准预览**：选中角色时，右侧 refcard 旁显示 `data/previews/` 里的 standard 缩略图（208 张，最长边 360）；
+- **角色标准预览**：选中角色时，右侧 refcard 旁显示 `data/previews/` 里的 standard 缩略图（179 张，最长边 360）；
   按需加载当前角色，点击缩略图看大图；没有预览的角色显示「暂无预览」。缩略图随仓库提供。
 - **任务产物预览**：双击下方任务行（或「任务 → 预览选中产物…」）打开 `ImagePreviewDialog`；只读取本项目 `out/` 下
   的任务产物，自适应窗口显示文件名、尺寸、大小。
@@ -471,8 +471,8 @@ classDiagram
 6. 界面没有做国际化（硬编码中文）、没有记住上次选择的参数，属于课程规模。
 7. 「采集新角色」的本地轻量版需要联网访问 Danbooru；未配 LLM 时按帖子频率与词形规则归类，质量有限。
    它只覆盖 Danbooru 一个来源，不代表完整官方设定；离线时仍可浏览快照、手动新增角色或手写自定义卡。
-8. 角色库快照只含 base 形态，共 214 张；另有 3 张历史 OC 自定义卡。
-9. 节点化第一版是**固定槽位的线性链**（不是自由连线画布）；GUI 的节点清单/编译预览是只读的，完整节点参数编辑尚未做（`img2img` 有专用设置对话框，放大/对比有演示开关）。真实出图已验证：默认 txt2img、`upscale_model` + `compare_image`（UltimateSDUpscale SD 放大 2x + 重绘 + 并排对比，1724×1356）、`img2img`（denoise 0.5，832×1216，35s）；`adetailer` 仍只有编译器与离线单测，默认 `detector` 为空、没有真实出图。对比合成用 Comfyroll `CR Simple Image Compare`（核心 `ImageCompare` 只是前端滑杆、不产可保存合成图），需要装 Comfyroll 与 ComfyUI_UltimateSDUpscale 扩展；默认 txt2img 没有前后差异时，单开 compare 会中文报错。角色标准预览是 `data/previews/` 的 208 张 standard 缩略图；任务产物预览只读 `out/` 下文件。
+8. 角色库快照只含 base 形态，共 185 张（原 214 张中已按来源标注筛除 29 张 loli 角色）；另有 3 张历史 OC 自定义卡。
+9. 节点化第一版是**固定槽位的线性链**（不是自由连线画布）；GUI 的节点清单/编译预览是只读的，完整节点参数编辑尚未做（`img2img` 有专用设置对话框，放大/对比有演示开关）。真实出图已验证：默认 txt2img、`upscale_model` + `compare_image`（UltimateSDUpscale SD 放大 2x + 重绘 + 并排对比，1724×1356）、`img2img`（denoise 0.5，832×1216，35s）；`adetailer` 仍只有编译器与离线单测，默认 `detector` 为空、没有真实出图。对比合成用 Comfyroll `CR Simple Image Compare`（核心 `ImageCompare` 只是前端滑杆、不产可保存合成图），需要装 Comfyroll 与 ComfyUI_UltimateSDUpscale 扩展；默认 txt2img 没有前后差异时，单开 compare 会中文报错。角色标准预览是 `data/previews/` 的 179 张 standard 缩略图；任务产物预览只读 `out/` 下文件。
 10. 提示词库：本地搜索/分类/收藏/新增/编辑/删除/恢复备份已完成；CSV/JSON 导入导出、Danbooru Wiki 在线查询未做（Wiki 是设计中的加分项）；种子 904 条随仓库提供；目前 551 条带 `description`，其余留空可手动补。
 11. 润色：LLM 主路径已真调验证（DeepSeek Flash）；未配置时是中文错误提示，没有离线规则兜底；模型给出的标签未做 Danbooru 存在性校验，采用前需人工核对。
 12. 模型扫描不比对文件内容哈希：大小 + mtime 都没变的内容替换检测不到；普通改名/增删/改文件可发现。
@@ -485,8 +485,8 @@ classDiagram
 
 | 数据 | 文件 | 规模 |
 |:--|:--|:--|
-| 角色库快照 | `data/library/characters.json` | 214 张 base 形态角色卡 |
-| 角色标准预览 | `data/previews/*.jpg` | 208 张 360px JPEG |
+| 角色库快照 | `data/library/characters.json` | 185 张 base 形态角色卡（已筛除 loli） |
+| 角色标准预览 | `data/previews/*.jpg` | 179 张 360px JPEG |
 | 提示词库种子 | `data/prompt_library/seed.json` | 904 条常用 tag |
 
 这些数据是作者前期整理后提交进仓库的：角色库快照的字段包括 id、名称、作品、trigger、主体 / 外观 / 服装标签等；

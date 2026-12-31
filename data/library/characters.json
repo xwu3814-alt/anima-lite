@@ -7,11 +7,12 @@
     "sourceIndexVersion": "2.2",
     "indexTotal": 218,
     "formCount": 275,
-    "exportedCount": 214,
+    "exportedCount": 185,
     "skippedCount": 4,
     "tagsRemoved": 10,
     "filterVersion": "animlite-v1",
-    "rules": "base morph only; appearance+clothing tags only; no previews/notes/design"
+    "rules": "base morph only; appearance+clothing tags only; no previews/notes/design; age_archetype=loli excluded",
+    "loliExcluded": 29
   },
   "characters": [
     {
@@ -1398,63 +1399,6 @@
       "status": "provisional"
     },
     {
-      "id": "arknights/rosmontis/base",
-      "name": "迷迭香",
-      "nameEn": "Rosmontis",
-      "work": "arknights",
-      "workName": "明日方舟",
-      "morph": "base",
-      "trigger": "rosmontis \\(arknights\\), arknights",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "two-tone_hair",
-          "grey_hair",
-          "white_hair",
-          "green_eyes",
-          "very_long_hair",
-          "straight_hair",
-          "bangs",
-          "long_sidelocks",
-          "hair_down",
-          "hair_between_eyes",
-          "cat_ears",
-          "cat_tail",
-          "mechanical_wings"
-        ],
-        "clothing": [
-          "white_dress",
-          "blue_cape",
-          "black_fingerless_gloves"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "two-tone_hair",
-        "grey_hair",
-        "white_hair",
-        "green_eyes",
-        "very_long_hair",
-        "straight_hair",
-        "bangs",
-        "long_sidelocks",
-        "hair_down",
-        "hair_between_eyes",
-        "cat_ears",
-        "cat_tail",
-        "mechanical_wings",
-        "white_dress",
-        "blue_cape",
-        "black_fingerless_gloves"
-      ],
-      "looks": [
-        "white_dress"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "arknights/saria/base",
       "name": "塞雷娅",
       "nameEn": "Saria",
@@ -1743,69 +1687,6 @@
       ],
       "looks": [
         "black_dress_thighhighs"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "arknights/suzuran/base",
-      "name": "铃兰",
-      "nameEn": "Suzuran",
-      "work": "arknights",
-      "workName": "明日方舟",
-      "morph": "base",
-      "trigger": "suzuran \\(arknights\\), arknights",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "two-tone_hair",
-          "blonde_hair",
-          "white_hair",
-          "green_eyes",
-          "long_hair",
-          "straight_hair",
-          "parted_bangs",
-          "long_sidelocks",
-          "twin_braids",
-          "braided_hair_rings",
-          "fox_ears",
-          "fox_tail"
-        ],
-        "clothing": [
-          "white_apron",
-          "grey_skirt",
-          "grey_pantyhose",
-          "black_shoes",
-          "blue_hairband",
-          "black_gloves",
-          "burnt_clothes"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "two-tone_hair",
-        "blonde_hair",
-        "white_hair",
-        "green_eyes",
-        "long_hair",
-        "straight_hair",
-        "parted_bangs",
-        "long_sidelocks",
-        "twin_braids",
-        "braided_hair_rings",
-        "fox_ears",
-        "fox_tail",
-        "white_apron",
-        "grey_skirt",
-        "grey_pantyhose",
-        "black_shoes",
-        "blue_hairband",
-        "black_gloves",
-        "burnt_clothes"
-      ],
-      "looks": [
-        "bare_shoulder_dress"
       ],
       "source": "anima",
       "status": "provisional"
@@ -2387,71 +2268,6 @@
       "status": "provisional"
     },
     {
-      "id": "blue_archive/sorasaki_hina/base",
-      "name": "空崎阳奈",
-      "nameEn": "Sorasaki Hina",
-      "work": "blue_archive",
-      "workName": "碧蓝档案",
-      "morph": "base",
-      "trigger": "Sorasaki Hina \\(Blue Archive\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "white_hair",
-          "purple_eyes",
-          "very_long_hair",
-          "wavy_hair",
-          "parted_bangs",
-          "long_sidelocks",
-          "hair_down",
-          "black_red_hair_ribbon",
-          "ahoge",
-          "demon_horns",
-          "bat_wings",
-          "black_horns",
-          "black_halo"
-        ],
-        "clothing": [
-          "military_uniform",
-          "black_skirt",
-          "coat",
-          "purple_boots",
-          "hairclip",
-          "hair_ribbon",
-          "black_gloves"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "white_hair",
-        "purple_eyes",
-        "very_long_hair",
-        "wavy_hair",
-        "parted_bangs",
-        "long_sidelocks",
-        "hair_down",
-        "black_red_hair_ribbon",
-        "ahoge",
-        "demon_horns",
-        "bat_wings",
-        "black_horns",
-        "black_halo",
-        "military_uniform",
-        "black_skirt",
-        "coat",
-        "purple_boots",
-        "hairclip",
-        "hair_ribbon",
-        "black_gloves"
-      ],
-      "looks": [
-        "prefect_uniform"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "chainsaw_man/makima/base",
       "name": "玛奇玛",
       "nameEn": "Makima",
@@ -2816,54 +2632,6 @@
       "looks": [
         "astral_dress",
         "school_uniform"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "date_a_live/kyouno_natsumi/base",
-      "name": "镜野七罪",
-      "nameEn": "Kyouno Natsumi",
-      "work": "date_a_live",
-      "workName": "约会大作战",
-      "morph": "base",
-      "trigger": "kyouno natsumi, date a live",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "green_hair",
-          "green_eyes",
-          "very_long_hair",
-          "straight_hair",
-          "blunt_bangs",
-          "hair_down"
-        ],
-        "clothing": [
-          "casual",
-          "orange_miniskirt",
-          "orange_shawl",
-          "orange_thighhighs",
-          "purple_witch_hat"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "green_hair",
-        "green_eyes",
-        "very_long_hair",
-        "straight_hair",
-        "blunt_bangs",
-        "hair_down",
-        "casual",
-        "orange_miniskirt",
-        "orange_shawl",
-        "orange_thighhighs",
-        "purple_witch_hat"
-      ],
-      "looks": [
-        "true_form",
-        "witch_form"
       ],
       "source": "anima",
       "status": "provisional"
@@ -3299,57 +3067,6 @@
       "status": "provisional"
     },
     {
-      "id": "dragon_maid/kanna_kamui/base",
-      "name": "康娜",
-      "nameEn": "Kanna Kamui",
-      "work": "dragon_maid",
-      "workName": "小林家的龙女仆",
-      "morph": "base",
-      "trigger": "kanna kamui, kobayashi-san chi no maidragon",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "gradient_hair",
-          "purple_hair",
-          "pink_hair",
-          "blue_eyes",
-          "long_hair",
-          "straight_hair",
-          "blunt_bangs",
-          "low_twintails",
-          "tail",
-          "dragon_horns"
-        ],
-        "clothing": [
-          "white_dress",
-          "short_sleeves",
-          "hair_beads"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "gradient_hair",
-        "purple_hair",
-        "pink_hair",
-        "blue_eyes",
-        "long_hair",
-        "straight_hair",
-        "blunt_bangs",
-        "low_twintails",
-        "tail",
-        "dragon_horns",
-        "white_dress",
-        "short_sleeves",
-        "hair_beads"
-      ],
-      "looks": [
-        "school_dress"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "evangelion/ayanami_rei/base",
       "name": "绫波丽",
       "nameEn": "Ayanami Rei",
@@ -3389,55 +3106,6 @@
       "looks": [
         "rei_s1",
         "rei_s2"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "fate/abigail_williams/base",
-      "name": "阿比盖尔·威廉姆斯",
-      "nameEn": "Abigail Williams",
-      "work": "fate",
-      "workName": "FGO",
-      "morph": "base",
-      "trigger": "abigail williams \\(fate\\), fate \\(series\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "blonde_hair",
-          "blue_eyes",
-          "long_hair",
-          "straight_hair",
-          "parted_bangs",
-          "long_sidelocks",
-          "hair_down"
-        ],
-        "clothing": [
-          "gothic_lolita",
-          "black_dress",
-          "long_sleeves",
-          "white_bloomers",
-          "black_hat"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "blonde_hair",
-        "blue_eyes",
-        "long_hair",
-        "straight_hair",
-        "parted_bangs",
-        "long_sidelocks",
-        "hair_down",
-        "gothic_lolita",
-        "black_dress",
-        "long_sleeves",
-        "white_bloomers",
-        "black_hat"
-      ],
-      "looks": [
-        "abi_s1"
       ],
       "source": "anima",
       "status": "provisional"
@@ -3918,65 +3586,6 @@
       "status": "provisional"
     },
     {
-      "id": "fate/illyasviel_von_einzbern/base",
-      "name": "伊莉雅丝菲尔·冯·爱因兹贝伦",
-      "nameEn": "Illyasviel Von Einzbern",
-      "work": "fate",
-      "workName": "FGO",
-      "morph": "base",
-      "trigger": "illyasviel von einzbern, fate \\(series\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "two-tone_hair",
-          "white_hair",
-          "blonde_hair",
-          "red_eyes",
-          "long_hair",
-          "straight_hair",
-          "parted_bangs",
-          "long_sidelocks",
-          "hair_down",
-          "hair_between_eyes"
-        ],
-        "clothing": [
-          "purple_dress",
-          "long_sleeves",
-          "purple_shirt",
-          "white_skirt",
-          "purple_ankle_boots",
-          "hat",
-          "purple_ascot"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "two-tone_hair",
-        "white_hair",
-        "blonde_hair",
-        "red_eyes",
-        "long_hair",
-        "straight_hair",
-        "parted_bangs",
-        "long_sidelocks",
-        "hair_down",
-        "hair_between_eyes",
-        "purple_dress",
-        "long_sleeves",
-        "purple_shirt",
-        "white_skirt",
-        "purple_ankle_boots",
-        "hat",
-        "purple_ascot"
-      ],
-      "looks": [
-        "fsn_dress"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "fate/ishtar/base",
       "name": "伊什塔尔",
       "nameEn": "Ishtar",
@@ -4023,61 +3632,6 @@
       ],
       "looks": [
         "ishtar_s1"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "fate/jack_the_ripper/base",
-      "name": "开膛手杰克",
-      "nameEn": "Jack The Ripper",
-      "work": "fate",
-      "workName": "FGO",
-      "morph": "base",
-      "trigger": "jack the ripper \\(fate/apocrypha\\), fate \\(series\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "two-tone_hair",
-          "white_hair",
-          "grey_hair",
-          "green_eyes",
-          "short_hair",
-          "straight_hair",
-          "parted_bangs",
-          "hair_down",
-          "hair_between_eyes",
-          "scar_across_eye",
-          "shoulder_tattoo"
-        ],
-        "clothing": [
-          "cloak",
-          "black_thighhighs",
-          "black_boots",
-          "bare_shoulders"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "two-tone_hair",
-        "white_hair",
-        "grey_hair",
-        "green_eyes",
-        "short_hair",
-        "straight_hair",
-        "parted_bangs",
-        "hair_down",
-        "hair_between_eyes",
-        "scar_across_eye",
-        "shoulder_tattoo",
-        "cloak",
-        "black_thighhighs",
-        "black_boots",
-        "bare_shoulders"
-      ],
-      "looks": [
-        "assassin"
       ],
       "source": "anima",
       "status": "provisional"
@@ -4187,55 +3741,6 @@
       "status": "provisional"
     },
     {
-      "id": "fate/kama/base",
-      "name": "伽摩",
-      "nameEn": "Kama",
-      "work": "fate",
-      "workName": "FGO",
-      "morph": "base",
-      "trigger": "kama \\(fate\\), fate \\(series\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "white_hair",
-          "red_eyes",
-          "short_hair",
-          "straight_hair",
-          "sidelocks",
-          "hair_down",
-          "hair_between_eyes",
-          "colored_eyelashes"
-        ],
-        "clothing": [
-          "purple_dress",
-          "detached_sleeves",
-          "off_shoulder",
-          "hair_ribbon"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "white_hair",
-        "red_eyes",
-        "short_hair",
-        "straight_hair",
-        "sidelocks",
-        "hair_down",
-        "hair_between_eyes",
-        "colored_eyelashes",
-        "purple_dress",
-        "detached_sleeves",
-        "off_shoulder",
-        "hair_ribbon"
-      ],
-      "looks": [
-        "km_s1"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "fate/kiyohime/base",
       "name": "清姬",
       "nameEn": "Kiyohime",
@@ -4336,49 +3841,6 @@
       ],
       "looks": [
         "s1"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "fate/louhi/base",
-      "name": "娄希",
-      "nameEn": "Louhi",
-      "work": "fate",
-      "workName": "FGO",
-      "morph": "base",
-      "trigger": "louhi \\(fate\\), fate \\(series\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "green_hair",
-          "green_eyes",
-          "short_hair",
-          "straight_hair",
-          "hair_down"
-        ],
-        "clothing": [
-          "green_dress",
-          "socks",
-          "brown_shoes",
-          "hair_bow"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "green_hair",
-        "green_eyes",
-        "short_hair",
-        "straight_hair",
-        "hair_down",
-        "green_dress",
-        "socks",
-        "brown_shoes",
-        "hair_bow"
-      ],
-      "looks": [
-        "louhi_base1_green_dress"
       ],
       "source": "anima",
       "status": "provisional"
@@ -4650,57 +4112,6 @@
       ],
       "looks": [
         "nitocris_s1"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "fate/nursery_rhyme/base",
-      "name": "童谣",
-      "nameEn": "Nursery Rhyme",
-      "work": "fate",
-      "workName": "FGO",
-      "morph": "base",
-      "trigger": "nursery rhyme \\(fate\\), fate \\(series\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "two-tone_hair",
-          "white_hair",
-          "grey_hair",
-          "purple_eyes",
-          "very_long_hair",
-          "straight_hair",
-          "parted_bangs",
-          "twin_braids",
-          "hair_between_eyes"
-        ],
-        "clothing": [
-          "gothic_lolita",
-          "black_dress",
-          "long_sleeves",
-          "beret"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "two-tone_hair",
-        "white_hair",
-        "grey_hair",
-        "purple_eyes",
-        "very_long_hair",
-        "straight_hair",
-        "parted_bangs",
-        "twin_braids",
-        "hair_between_eyes",
-        "gothic_lolita",
-        "black_dress",
-        "long_sleeves",
-        "beret"
-      ],
-      "looks": [
-        "gothic_lolita"
       ],
       "source": "anima",
       "status": "provisional"
@@ -5038,64 +4449,6 @@
       "status": "provisional"
     },
     {
-      "id": "gachaparty/qianzhu/base",
-      "name": "千竹",
-      "nameEn": "Qianzhu",
-      "work": "gachaparty",
-      "workName": "盲盒派对",
-      "morph": "base",
-      "trigger": "Qianzhu",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "black_hair",
-          "yellow_eyes",
-          "long_hair",
-          "straight_hair",
-          "blunt_bangs",
-          "long_sidelocks",
-          "hair_down",
-          "narrow_waist",
-          "slim_legs"
-        ],
-        "clothing": [
-          "china_dress",
-          "green_qipao",
-          "wide_sleeves",
-          "mandarin_collar",
-          "white_thighhighs",
-          "green_mary_janes",
-          "gold_hair_ornament"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "black_hair",
-        "yellow_eyes",
-        "long_hair",
-        "straight_hair",
-        "blunt_bangs",
-        "long_sidelocks",
-        "hair_down",
-        "narrow_waist",
-        "slim_legs",
-        "china_dress",
-        "green_qipao",
-        "wide_sleeves",
-        "mandarin_collar",
-        "white_thighhighs",
-        "green_mary_janes",
-        "gold_hair_ornament"
-      ],
-      "looks": [
-        "green_china_dress",
-        "school_uniform"
-      ],
-      "source": "anima",
-      "status": "draft"
-    },
-    {
       "id": "gakuen_idolmaster/shinosawa_hiro/base",
       "name": "篠泽广",
       "nameEn": "Shinosawa Hiro",
@@ -5196,120 +4549,6 @@
       "looks": [
         "cherries_snow",
         "plum_blossom"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "genshin_impact/klee/base",
-      "name": "可莉",
-      "nameEn": "Klee",
-      "work": "genshin_impact",
-      "workName": "原神",
-      "morph": "base",
-      "trigger": "klee \\(genshin impact\\), genshin impact",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "blonde_hair",
-          "red_eyes",
-          "long_hair",
-          "straight_hair",
-          "parted_bangs",
-          "sidelocks",
-          "low_twintails",
-          "hair_between_eyes",
-          "ahoge",
-          "pointy_ears"
-        ],
-        "clothing": [
-          "red_dress",
-          "long_sleeves",
-          "brown_boots",
-          "hat_feather",
-          "gloves"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "blonde_hair",
-        "red_eyes",
-        "long_hair",
-        "straight_hair",
-        "parted_bangs",
-        "sidelocks",
-        "low_twintails",
-        "hair_between_eyes",
-        "ahoge",
-        "pointy_ears",
-        "red_dress",
-        "long_sleeves",
-        "brown_boots",
-        "hat_feather",
-        "gloves"
-      ],
-      "looks": [
-        "spark_knight"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "genshin_impact/nahida/base",
-      "name": "纳西妲",
-      "nameEn": "Nahida",
-      "work": "genshin_impact",
-      "workName": "原神",
-      "morph": "base",
-      "trigger": "nahida \\(genshin impact\\), genshin impact",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "gradient_hair",
-          "white_hair",
-          "green_hair",
-          "green_eyes",
-          "long_hair",
-          "straight_hair",
-          "parted_bangs",
-          "sidelocks",
-          "side_ponytail",
-          "pointy_ears",
-          "cross-shaped_pupils"
-        ],
-        "clothing": [
-          "white_dress",
-          "detached_sleeves",
-          "white_stirrup_footwear",
-          "leaf_hair_ornament",
-          "gold_bracelet",
-          "gold_anklet"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "gradient_hair",
-        "white_hair",
-        "green_hair",
-        "green_eyes",
-        "long_hair",
-        "straight_hair",
-        "parted_bangs",
-        "sidelocks",
-        "side_ponytail",
-        "pointy_ears",
-        "cross-shaped_pupils",
-        "white_dress",
-        "detached_sleeves",
-        "white_stirrup_footwear",
-        "leaf_hair_ornament",
-        "gold_bracelet",
-        "gold_anklet"
-      ],
-      "looks": [
-        "white_dress"
       ],
       "source": "anima",
       "status": "provisional"
@@ -5989,49 +5228,6 @@
       "status": "provisional"
     },
     {
-      "id": "honkai_impact/teresa_apocalypse/base",
-      "name": "德丽莎·阿波卡利斯",
-      "nameEn": "Teresa Apocalypse",
-      "work": "honkai_impact",
-      "workName": "崩坏3",
-      "morph": "base",
-      "trigger": "theresa apocalypse, honkai \\(series\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "white_hair",
-          "blue_eyes",
-          "long_hair",
-          "straight_hair",
-          "side_ponytail"
-        ],
-        "clothing": [
-          "gothic_lolita",
-          "black_dress",
-          "black_boots",
-          "veil"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "white_hair",
-        "blue_eyes",
-        "long_hair",
-        "straight_hair",
-        "side_ponytail",
-        "gothic_lolita",
-        "black_dress",
-        "black_boots",
-        "veil"
-      ],
-      "looks": [
-        "valkyrie_pledge"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "honkai_star_rail/acheron/base",
       "name": "黄泉",
       "nameEn": "Acheron",
@@ -6203,65 +5399,6 @@
       "status": "published"
     },
     {
-      "id": "honkai_star_rail/bailu/base",
-      "name": "白露",
-      "nameEn": "Bailu",
-      "work": "honkai_star_rail",
-      "workName": "崩坏：星穹铁道",
-      "morph": "base",
-      "trigger": "bailu \\(honkai: star rail\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "purple_hair",
-          "green_eyes",
-          "long_hair",
-          "straight_hair",
-          "twin_braids",
-          "ahoge",
-          "pointy_ears",
-          "dragon_tail",
-          "eastern_dragon_horns",
-          "purple_horns"
-        ],
-        "clothing": [
-          "hanfu",
-          "black_dress",
-          "detached_sleeves",
-          "white_coat",
-          "blue_socks",
-          "black_shoes",
-          "charm"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "purple_hair",
-        "green_eyes",
-        "long_hair",
-        "straight_hair",
-        "twin_braids",
-        "ahoge",
-        "pointy_ears",
-        "dragon_tail",
-        "eastern_dragon_horns",
-        "purple_horns",
-        "hanfu",
-        "black_dress",
-        "detached_sleeves",
-        "white_coat",
-        "blue_socks",
-        "black_shoes",
-        "charm"
-      ],
-      "looks": [
-        "white_hanfu_red_sash"
-      ],
-      "source": "anima",
-      "status": "published"
-    },
-    {
       "id": "honkai_star_rail/black_swan/base",
       "name": "黑天鹅",
       "nameEn": "Black Swan",
@@ -6420,57 +5557,6 @@
       ],
       "looks": [
         "dark_goddess_veil_butterfly"
-      ],
-      "source": "anima",
-      "status": "published"
-    },
-    {
-      "id": "honkai_star_rail/clara/base",
-      "name": "克拉拉",
-      "nameEn": "Clara",
-      "work": "honkai_star_rail",
-      "workName": "崩坏：星穹铁道",
-      "morph": "base",
-      "trigger": "clara \\(honkai: star rail\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "white_hair",
-          "pink_eyes",
-          "long_hair",
-          "straight_hair",
-          "hair_down"
-        ],
-        "clothing": [
-          "brown_sweater",
-          "long_sleeves",
-          "bloomers",
-          "red_coat",
-          "white_shirt",
-          "barefoot",
-          "choker",
-          "thigh_strap"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "white_hair",
-        "pink_eyes",
-        "long_hair",
-        "straight_hair",
-        "hair_down",
-        "brown_sweater",
-        "long_sleeves",
-        "bloomers",
-        "red_coat",
-        "white_shirt",
-        "barefoot",
-        "choker",
-        "thigh_strap"
-      ],
-      "looks": [
-        "red_coat_white_inner"
       ],
       "source": "anima",
       "status": "published"
@@ -6818,53 +5904,6 @@
       "status": "published"
     },
     {
-      "id": "honkai_star_rail/herta/base",
-      "name": "黑塔",
-      "nameEn": "Herta",
-      "work": "honkai_star_rail",
-      "workName": "崩坏：星穹铁道",
-      "morph": "base",
-      "trigger": "herta \\(honkai: star rail\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "brown_hair",
-          "purple_eyes",
-          "very_long_hair",
-          "straight_hair",
-          "sidelocks",
-          "hair_down"
-        ],
-        "clothing": [
-          "white_dress",
-          "black_dress",
-          "high_heel_boots",
-          "black_beret",
-          "necklace"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "brown_hair",
-        "purple_eyes",
-        "very_long_hair",
-        "straight_hair",
-        "sidelocks",
-        "hair_down",
-        "white_dress",
-        "black_dress",
-        "high_heel_boots",
-        "black_beret",
-        "necklace"
-      ],
-      "looks": [
-        "white_gold_academic_robe"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "honkai_star_rail/himeko/base",
       "name": "姬子",
       "nameEn": "Himeko",
@@ -6919,67 +5958,6 @@
       ],
       "looks": [
         "trailblazer"
-      ],
-      "source": "anima",
-      "status": "published"
-    },
-    {
-      "id": "honkai_star_rail/huohuo/base",
-      "name": "藿藿",
-      "nameEn": "Huohuo",
-      "work": "honkai_star_rail",
-      "workName": "崩坏：星穹铁道",
-      "morph": "base",
-      "trigger": "huohuo \\(honkai: star rail\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "colored_tips",
-          "green_hair",
-          "white_hair",
-          "green_eyes",
-          "long_hair",
-          "straight_hair",
-          "hair_down",
-          "fox_ears",
-          "ahoge"
-        ],
-        "clothing": [
-          "chinese_clothes",
-          "green_qipao",
-          "detached_sleeves",
-          "beige_shorts",
-          "dark_blue_jacket",
-          "white_leg_warmers",
-          "dark_green_high_heels",
-          "dark_blue_hat",
-          "charm"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "colored_tips",
-        "green_hair",
-        "white_hair",
-        "green_eyes",
-        "long_hair",
-        "straight_hair",
-        "hair_down",
-        "fox_ears",
-        "ahoge",
-        "chinese_clothes",
-        "green_qipao",
-        "detached_sleeves",
-        "beige_shorts",
-        "dark_blue_jacket",
-        "white_leg_warmers",
-        "dark_green_high_heels",
-        "dark_blue_hat",
-        "charm"
-      ],
-      "looks": [
-        "ten_lords_commission"
       ],
       "source": "anima",
       "status": "published"
@@ -8054,51 +7032,6 @@
       "status": "published"
     },
     {
-      "id": "honkai_star_rail/tribbie/base",
-      "name": "缇宝",
-      "nameEn": "Tribbie",
-      "work": "honkai_star_rail",
-      "workName": "崩坏：星穹铁道",
-      "morph": "base",
-      "trigger": "tribbie \\(honkai: star rail\\)",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "red_hair",
-          "blue_eyes",
-          "medium_hair",
-          "straight_hair",
-          "hair_down",
-          "cross-shaped_pupils"
-        ],
-        "clothing": [
-          "white_dress",
-          "gold_boots",
-          "black_gloves",
-          "gold_charm"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "red_hair",
-        "blue_eyes",
-        "medium_hair",
-        "straight_hair",
-        "hair_down",
-        "cross-shaped_pupils",
-        "white_dress",
-        "gold_boots",
-        "black_gloves",
-        "gold_charm"
-      ],
-      "looks": [
-        "pink_ribbon_star_goddess"
-      ],
-      "source": "anima",
-      "status": "published"
-    },
-    {
       "id": "honkai_star_rail/xueyi/base",
       "name": "雪衣",
       "nameEn": "Xueyi",
@@ -8655,49 +7588,6 @@
       ],
       "looks": [
         "sn_s1"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "meitantei_conan/haibara_ai/base",
-      "name": "灰原哀",
-      "nameEn": "Haibara Ai",
-      "work": "meitantei_conan",
-      "workName": "名侦探柯南",
-      "morph": "base",
-      "trigger": "haibara ai, meitantei conan",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "brown_hair",
-          "blue_eyes",
-          "short_hair",
-          "hair_between_eyes"
-        ],
-        "clothing": [
-          "dress",
-          "sleeveless",
-          "blue_sandals",
-          "blue_hairband"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "brown_hair",
-        "blue_eyes",
-        "short_hair",
-        "hair_between_eyes",
-        "dress",
-        "sleeveless",
-        "blue_sandals",
-        "blue_hairband"
-      ],
-      "looks": [
-        "dress",
-        "red_dress",
-        "shirt"
       ],
       "source": "anima",
       "status": "provisional"
@@ -9282,57 +8172,6 @@
       "status": "provisional"
     },
     {
-      "id": "rezero/beatrice/base",
-      "name": "贝蒂",
-      "nameEn": "Beatrice",
-      "work": "rezero",
-      "workName": "rezero",
-      "morph": "base",
-      "trigger": "beatrice_\\(re:zero\\), re:zero kara hajimeru isekai seikatsu",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "blonde_hair",
-          "blue_eyes",
-          "long_hair",
-          "drill_hair",
-          "parted_bangs",
-          "long_sidelocks",
-          "twintails"
-        ],
-        "clothing": [
-          "red_dress",
-          "puffy_short_sleeves",
-          "red_capelet",
-          "striped_thighhighs",
-          "hair_ribbon",
-          "pink_bowtie"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "blonde_hair",
-        "blue_eyes",
-        "long_hair",
-        "drill_hair",
-        "parted_bangs",
-        "long_sidelocks",
-        "twintails",
-        "red_dress",
-        "puffy_short_sleeves",
-        "red_capelet",
-        "striped_thighhighs",
-        "hair_ribbon",
-        "pink_bowtie"
-      ],
-      "looks": [
-        "red_dress"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "rezero/capella_emerada/base",
       "name": "卡佩拉",
       "nameEn": "Capella Emerada",
@@ -9578,59 +8417,6 @@
       "status": "provisional"
     },
     {
-      "id": "rezero/felt/base",
-      "name": "菲鲁特",
-      "nameEn": "Felt",
-      "work": "rezero",
-      "workName": "rezero",
-      "morph": "base",
-      "trigger": "felt_\\(re:zero\\), re:zero kara hajimeru isekai seikatsu",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "blonde_hair",
-          "red_eyes",
-          "short_hair",
-          "straight_hair",
-          "parted_bangs",
-          "hair_down",
-          "hair_between_eyes",
-          "ahoge"
-        ],
-        "clothing": [
-          "black_crop_top",
-          "brown_shorts",
-          "black_pantyhose",
-          "hair_bow",
-          "red_scarf",
-          "brown_gloves"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "blonde_hair",
-        "red_eyes",
-        "short_hair",
-        "straight_hair",
-        "parted_bangs",
-        "hair_down",
-        "hair_between_eyes",
-        "ahoge",
-        "black_crop_top",
-        "brown_shorts",
-        "black_pantyhose",
-        "hair_bow",
-        "red_scarf",
-        "brown_gloves"
-      ],
-      "looks": [
-        "black_crop_top"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "rezero/frederica_baumann/base",
       "name": "弗雷德莉卡",
       "nameEn": "Frederica Baumann",
@@ -9727,53 +8513,6 @@
       "status": "provisional"
     },
     {
-      "id": "rezero/meili_portroute/base",
-      "name": "梅莉",
-      "nameEn": "Meili Portroute",
-      "work": "rezero",
-      "workName": "rezero",
-      "morph": "base",
-      "trigger": "meili_portroute, re:zero kara hajimeru isekai seikatsu",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "blue_hair",
-          "green_eyes",
-          "very_long_hair",
-          "straight_hair",
-          "parted_bangs",
-          "tri_braids"
-        ],
-        "clothing": [
-          "black_dress",
-          "long_sleeves",
-          "cloak",
-          "brown_striped_pantyhose",
-          "hair_flower"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "blue_hair",
-        "green_eyes",
-        "very_long_hair",
-        "straight_hair",
-        "parted_bangs",
-        "tri_braids",
-        "black_dress",
-        "long_sleeves",
-        "cloak",
-        "brown_striped_pantyhose",
-        "hair_flower"
-      ],
-      "looks": [
-        "black_dress"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "rezero/minerva/base",
       "name": "密涅瓦",
       "nameEn": "Minerva",
@@ -9820,55 +8559,6 @@
       ],
       "looks": [
         "purple_dress"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "rezero/pandora/base",
-      "name": "潘多拉",
-      "nameEn": "Pandora",
-      "work": "rezero",
-      "workName": "rezero",
-      "morph": "base",
-      "trigger": "pandora_\\(re:zero\\), re:zero kara hajimeru isekai seikatsu",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "grey_hair",
-          "blue_eyes",
-          "very_long_hair",
-          "straight_hair",
-          "parted_bangs",
-          "hair_down",
-          "slit_pupils",
-          "blue_pupils"
-        ],
-        "clothing": [
-          "white_dress",
-          "off_shoulder",
-          "barefoot",
-          "hair_ribbon"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "grey_hair",
-        "blue_eyes",
-        "very_long_hair",
-        "straight_hair",
-        "parted_bangs",
-        "hair_down",
-        "slit_pupils",
-        "blue_pupils",
-        "white_dress",
-        "off_shoulder",
-        "barefoot",
-        "hair_ribbon"
-      ],
-      "looks": [
-        "white_dress"
       ],
       "source": "anima",
       "status": "provisional"
@@ -10508,67 +9198,6 @@
       "status": "provisional"
     },
     {
-      "id": "touhou/cirno/base",
-      "name": "琪露诺",
-      "nameEn": "Cirno",
-      "work": "touhou",
-      "workName": "东方Project",
-      "morph": "base",
-      "trigger": "cirno, 1girl, solo, blue eyes, blue hair, short hair, ahoge, ice wings, detached wings",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "blue_hair",
-          "blue_eyes",
-          "short_hair",
-          "straight_hair",
-          "bangs",
-          "hair_down",
-          "hair_between_eyes",
-          "ahoge",
-          "pointy_ears",
-          "fairy_wings"
-        ],
-        "clothing": [
-          "blue_dress",
-          "short_sleeves",
-          "collared",
-          "white_thighhighs",
-          "brown_boots",
-          "hair_bow",
-          "white_scarf",
-          "black_fingerless_gloves"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "blue_hair",
-        "blue_eyes",
-        "short_hair",
-        "straight_hair",
-        "bangs",
-        "hair_down",
-        "hair_between_eyes",
-        "ahoge",
-        "pointy_ears",
-        "fairy_wings",
-        "blue_dress",
-        "short_sleeves",
-        "collared",
-        "white_thighhighs",
-        "brown_boots",
-        "hair_bow",
-        "white_scarf",
-        "black_fingerless_gloves"
-      ],
-      "looks": [
-        "blue_dress"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "tsukihime/arcueid/base",
       "name": "爱尔奎特",
       "nameEn": "Arcueid",
@@ -11163,59 +9792,6 @@
       "status": "provisional"
     },
     {
-      "id": "vtuber/mashiro_kanon/base",
-      "name": "真白花音",
-      "nameEn": "Mashiro Kanon",
-      "work": "vtuber",
-      "workName": "虚拟主播",
-      "morph": "base",
-      "trigger": "mashiro kanon, chucolala",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "white_hair",
-          "red_eyes",
-          "very_long_hair",
-          "straight_hair",
-          "blunt_bangs",
-          "hair_down",
-          "pointy_ears"
-        ],
-        "clothing": [
-          "casual",
-          "black_dress",
-          "long_sleeves",
-          "black_hair_ribbon"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "white_hair",
-        "red_eyes",
-        "very_long_hair",
-        "straight_hair",
-        "blunt_bangs",
-        "hair_down",
-        "pointy_ears",
-        "casual",
-        "black_dress",
-        "long_sleeves",
-        "black_hair_ribbon"
-      ],
-      "looks": [
-        "casual_outfit",
-        "fancy_dress",
-        "kimono",
-        "lolita_dress",
-        "maid_idol",
-        "red_maid",
-        "school_uniform"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "vtuber/shisuta/base",
       "name": "西丝特",
       "nameEn": "Shisuta",
@@ -11472,61 +10048,6 @@
       "status": "provisional"
     },
     {
-      "id": "wuthering_waves/encore/base",
-      "name": "安可",
-      "nameEn": "Encore",
-      "work": "wuthering_waves",
-      "workName": "鸣潮",
-      "morph": "base",
-      "trigger": "encore \\(wuthering waves\\), wuthering waves",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "pink_hair",
-          "purple_eyes",
-          "long_hair",
-          "straight_hair",
-          "blunt_bangs",
-          "sidelocks",
-          "low_twintails",
-          "hair_intakes",
-          "ahoge",
-          "cross-shaped_pupils",
-          "thick_eyebrows"
-        ],
-        "clothing": [
-          "white_dress",
-          "short_sleeves",
-          "hair_bobbles",
-          "pink_bowtie"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "pink_hair",
-        "purple_eyes",
-        "long_hair",
-        "straight_hair",
-        "blunt_bangs",
-        "sidelocks",
-        "low_twintails",
-        "hair_intakes",
-        "ahoge",
-        "cross-shaped_pupils",
-        "thick_eyebrows",
-        "white_dress",
-        "short_sleeves",
-        "hair_bobbles",
-        "pink_bowtie"
-      ],
-      "looks": [
-        "white_dress"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
       "id": "wuthering_waves/jianxin/base",
       "name": "鉴心",
       "nameEn": "Jianxin",
@@ -11573,59 +10094,6 @@
       ],
       "looks": [
         "china_dress"
-      ],
-      "source": "anima",
-      "status": "provisional"
-    },
-    {
-      "id": "wuthering_waves/verina/base",
-      "name": "维里奈",
-      "nameEn": "Verina",
-      "work": "wuthering_waves",
-      "workName": "鸣潮",
-      "morph": "base",
-      "trigger": "verina \\(wuthering waves\\), wuthering waves",
-      "subject": "1girl, solo",
-      "tagsByCategory": {
-        "appearance": [
-          "two-tone_hair",
-          "blonde_hair",
-          "green_hair",
-          "green_eyes",
-          "very_long_hair",
-          "straight_hair",
-          "parted_bangs",
-          "sidelocks",
-          "twintails"
-        ],
-        "clothing": [
-          "green_dress",
-          "sleeveless",
-          "hairband",
-          "black_choker",
-          "flower_earrings"
-        ]
-      },
-      "tags": [
-        "1girl",
-        "solo",
-        "two-tone_hair",
-        "blonde_hair",
-        "green_hair",
-        "green_eyes",
-        "very_long_hair",
-        "straight_hair",
-        "parted_bangs",
-        "sidelocks",
-        "twintails",
-        "green_dress",
-        "sleeveless",
-        "hairband",
-        "black_choker",
-        "flower_earrings"
-      ],
-      "looks": [
-        "chinese_dress"
       ],
       "source": "anima",
       "status": "provisional"
