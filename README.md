@@ -283,7 +283,9 @@ SaveImage 向上递归展开、与旧模板替换同一组参数后的结果规�
 
 提交时后端把 `LoraSpec` 列表交给 `CompileContext.setLoras(...)`，并启用节点图里的 `lora_loader`；
 compiler 会在 UNET/CLIP 后串 `LoraLoader` 链（strength_model = strength_clip = strength），再把所有下游引用重接到最后一条。
-LoRA 名字用本地扫描给出的 ComfyUI 相对名（本机 330 个可选），缺模型时提交前就会被中文拦下。
+LoRA 名字用本地扫描给出的 ComfyUI 相对名（本机 315 个可选），缺模型时提交前就会被中文拦下。
+角色库快照里 **47 张卡已经带上 `loras`**（2026-12-31 按来源 `lora_file` / `lora_strength` 补：42 张 0.9、5 张 1.0；
+名字是 Windows 反斜杠写法，和本机 ComfyUI `LoraLoader` 的列表一一对上，47 个文件都已核对存在）；其余 138 张没配 LoRA。
 
 ### 改工作流 / 扩节点
 

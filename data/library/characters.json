@@ -11,8 +11,9 @@
     "skippedCount": 4,
     "tagsRemoved": 10,
     "filterVersion": "animlite-v1",
-    "rules": "base morph only; appearance+clothing tags only; no previews/notes/design; age_archetype=loli excluded",
-    "loliExcluded": 29
+    "rules": "base morph only; appearance+clothing tags only; no previews/notes/design; age_archetype=loli excluded; loras: lora_file+lora_strength from source (47 cards)",
+    "loliExcluded": 29,
+    "loraImported": 47
   },
   "characters": [
     {
@@ -2196,6 +2197,12 @@
         "blazer",
         "black_loafers"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\碧蓝档案\\kei_student_v1.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "gdd_uniform"
       ],
@@ -2373,6 +2380,12 @@
         "thighlet",
         "jewelry"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\Galgame\\DarakuRoyalSeishojo\\seina_v5_s800.safetensors",
+          "strength": 1.0
+        }
+      ],
       "looks": [
         "default",
         "fallen_gothic"
@@ -2425,6 +2438,12 @@
         "black_loafers",
         "red_neck_ribbon"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\mii-fujibakama-s2-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "school_uniform"
       ],
@@ -2476,6 +2495,12 @@
         "black_loafers",
         "red_neck_ribbon"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\mai-hazakura-s2-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "school_uniform"
       ],
@@ -2524,6 +2549,12 @@
         "black_boots",
         "grey_veil",
         "gold_cross"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\nia-honjou-s4s5-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "astral_dress",
@@ -2574,6 +2605,12 @@
         "white_kneehighs",
         "hairclip",
         "red_bowtie"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\shiori-itsuka-s2-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "maid_outfit",
@@ -2628,6 +2665,12 @@
         "hair_flower",
         "white_choker",
         "white_elbow_gloves"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\Izayoi_Miku_Anima_v2.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "astral_dress",
@@ -2685,6 +2728,12 @@
         "necklace",
         "gold_earrings"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\ellen-mira-mathers-s2-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "business_suit",
         "wiring_suit"
@@ -2734,6 +2783,12 @@
         "brown_pencil_skirt",
         "black_pantyhose",
         "black_necktie"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\reine-murasame-s4s5-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "fraxinus_uniform",
@@ -2791,6 +2846,12 @@
         "black_gloves",
         "see-through"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\tobiichi_origami_anima_v1.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "ast_uniform",
         "dem_mordred",
@@ -2842,6 +2903,12 @@
         "black_pantyhose",
         "black_necktie"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\hinako-shiizaki-s2-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "fraxinus_uniform"
       ],
@@ -2892,6 +2959,12 @@
         "purple_boots",
         "hair_ribbon",
         "purple_gauntlets"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\tooka-yatogami-s4s5-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "astral_dress",
@@ -2945,6 +3018,12 @@
         "white_hat",
         "white_gloves"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\white-queen-movie-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "military_dress"
       ],
@@ -2995,6 +3074,12 @@
         "white_sneakers",
         "pink_bracelet",
         "yellow_bracelet"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\约会大作战\\ai-yamabuki-s2-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "casual",
@@ -3059,6 +3144,12 @@
         "navy_mary_janes",
         "white_maid_headdress",
         "navy_bowtie"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\AI\\deepseek_whale_girl_maid_anima_lora_clean.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "maid_dress"
@@ -3945,6 +4036,12 @@
         "hairclip",
         "blue_gloves"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\FGO\\Melusine anima.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "melu_s1",
         "melu_s2"
@@ -4336,6 +4433,12 @@
         "jewelry",
         "tassel",
         "gold_anklet"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\FGO\\tenochtitlan city anima.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "teno_s1"
@@ -7235,6 +7338,12 @@
         "white_thighhighs",
         "pink_shoes"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\飓风战魂\\lan_ruobing_v2_s500.safetensors",
+          "strength": 1.0
+        }
+      ],
       "looks": [
         "green_dress"
       ],
@@ -7332,6 +7441,12 @@
         "black_cloak",
         "black_thighhighs",
         "black_boots"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\拳皇\\goeniko_v3_s500.safetensors",
+          "strength": 1.0
+        }
       ],
       "looks": [
         "dress"
@@ -7637,6 +7752,12 @@
         "black_high_heels",
         "bracelet"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\火影忍者\\Eida_AnimaBaseV10_byKonan.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "white_shirt"
       ],
@@ -7682,6 +7803,12 @@
         "red_headband",
         "black_gloves"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\火影忍者\\SakuraHarunoShippuden_AnimaV10_byKonan.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "red_shirt"
       ],
@@ -7726,6 +7853,12 @@
         "navy_pants",
         "black_sandals",
         "grey_headband"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\火影忍者\\HinataGenin_AnimaV10_byKonan-0000.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "purple_hooded_jacket",
@@ -7779,6 +7912,12 @@
         "purple_hair_flower",
         "lip_piercing"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\火影忍者\\KonanShippuden_AnimaBaseV10_byKonan.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "black_shirt"
       ],
@@ -7821,6 +7960,12 @@
         "black_pants",
         "black_sandals",
         "grey_headband"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\火影忍者\\TentenGenin_AnimaBaseV10_byKonan.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "black_shirt"
@@ -7869,6 +8014,12 @@
         "green_haori",
         "black_sandals"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\火影忍者\\Tsunade_AnimaV10_byKonan.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "grey_kimono"
       ],
@@ -7915,6 +8066,12 @@
         "black_thighhighs",
         "black_shoes",
         "black_glasses"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\火影忍者\\Sarada_AnimaV10_byKonan.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "red_sleeveless_dress"
@@ -7963,6 +8120,12 @@
         "black_sandals",
         "red_hairclip"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\火影忍者\\KushinaUzumaki_AnimaBaseV10_byKonan.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "black_dress"
       ],
@@ -8009,6 +8172,12 @@
         "purple_skirt",
         "black_sandals",
         "earrings"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\火影忍者\\InoYamanakaGenin_AnimaBaseV10_byKonan.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "purple_shirt"
@@ -8118,6 +8287,12 @@
         "black_hair_ribbon",
         "pendant"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\魔法少女&光美\\名侦探光之美少女\\hans_anima-moria_luluka_lora.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "civilian"
       ],
@@ -8164,6 +8339,12 @@
         "hair_ornament",
         "hair_bow",
         "white_scarf"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\anastasia-hoshin-s4-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "white_dress"
@@ -8212,6 +8393,12 @@
         "thighhighs",
         "hair_ornament"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\capella-emerada-lugunica-s3-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "sin_archbishop_attire"
       ],
@@ -8256,6 +8443,12 @@
         "red_kimono",
         "wide_sleeves",
         "hair_stick"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\crusch-karsten-s3-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "kimono_look",
@@ -8304,6 +8497,12 @@
         "long_sleeves",
         "black_capelet",
         "hair_ornament"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\rezero-echidna-s2-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "black_dress"
@@ -8355,6 +8554,12 @@
         "black_pantyhose",
         "hair_flower",
         "white_bridal_gauntlets"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\elsa-granhiert-s1s2-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "black_dress"
@@ -8409,6 +8614,12 @@
         "hair_ribbon",
         "hair_ornament"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\rezero-emilia-s4-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "purple_bodysuit",
         "white_dress_look"
@@ -8461,6 +8672,12 @@
         "maid_headdress",
         "black_neck_ribbon"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\frederica-baumann-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "blue_maid_outfit"
       ],
@@ -8505,6 +8722,12 @@
         "bike_shorts",
         "orange_cape",
         "earrings"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\liliana-masquerade-s3-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "traveling_bard"
@@ -8557,6 +8780,12 @@
         "hair_ornament",
         "white_gloves"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\rezero-minerva-s2-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "purple_dress"
       ],
@@ -8608,6 +8837,12 @@
         "black_choker",
         "black_bridal_gauntlets"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\priscilla-barielle-s3-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "red_dress"
       ],
@@ -8656,6 +8891,12 @@
         "black_leggings",
         "aqua_boots",
         "hair_ornament"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\rezero-ram-s4-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "desert_cloak_look",
@@ -8709,6 +8950,12 @@
         "black_bowtie",
         "black_necklace"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\shaula-s4-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "black_halter_top"
       ],
@@ -8760,6 +9007,12 @@
         "hair_ornament",
         "hairclip"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\rezero-sylphy-s3-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "white_dress"
       ],
@@ -8810,6 +9063,12 @@
         "white_boots",
         "hair_flower",
         "purple_gloves"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\ReZero\\theresia-van-astrea-s3-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "base_look",
@@ -9070,6 +9329,12 @@
         "hairclip",
         "hair_ornament"
       ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\星游记\\diya2.safetensors",
+          "strength": 0.9
+        }
+      ],
       "looks": [
         "original_dress"
       ],
@@ -9132,6 +9397,12 @@
         "yellow_hair_ribbon",
         "blue_choker",
         "layered_clothes"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\Galgame\\水葬銀貨\\shioiri_kukuri_v8-step00000450.safetensors",
+          "strength": 1.0
+        }
       ],
       "looks": [
         "casual_dress",
@@ -9239,6 +9510,12 @@
         "strapless",
         "gloves",
         "bare_shoulders"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\月姬\\arcueid-brunestud-ingame-anima-lora-nochekaiser.safetensors",
+          "strength": 0.9
+        }
       ],
       "looks": [
         "arcueid_base1_white_dress",
@@ -9837,6 +10114,12 @@
         "hair_flower",
         "orange_neck_ribbon",
         "thigh_strap"
+      ],
+      "loras": [
+        {
+          "name": "Anima\\角色\\虚拟主播\\shisuta_v3_s800.safetensors",
+          "strength": 1.0
+        }
       ],
       "looks": [
         "angel_dress",
